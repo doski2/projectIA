@@ -111,7 +111,7 @@ def build_argv(
     exit_adapt: bool = False, exit_adapt_max_scale: float = 1.3, exit_adapt_load: str = "", exit_adapt_save: str = "", exit_adapt_fixed: bool = False,
     brake_adapt: bool = False, brake_adapt_max_scale: float = 1.15, brake_adapt_load: str = "", brake_adapt_save: str = "", brake_adapt_fixed: bool = False,
     curve_adapt: bool = False, curve_adapt_only: str = "", curve_adapt_load: Sequence[str] = (), curve_adapt_save: str = "", curve_adapt_fixed: bool = False,
-    curve_adapt_max: str = "",
+    curve_adapt_max: str = "", curve_adapt_lat_real_max: float = 0.0,
 ) -> List[str]:
     argv = [
         str(python), str(APP / "src" / "learn_driver.py"),
@@ -223,6 +223,8 @@ def build_argv(
             argv += ["--curve-adapt-fixed"]
         if curve_adapt_max:
             argv += ["--curve-adapt-max", curve_adapt_max]
+        if curve_adapt_lat_real_max:
+            argv += ["--curve-adapt-lat-real-max", f"{curve_adapt_lat_real_max:g}"]
     if brake_profile:  # V68 (F1): perfil continuo de frenada con el círculo de adherencia
         argv += ["--brake-profile"]
         if brake_circle != 14.6:
@@ -250,7 +252,7 @@ def run_isolated(
     exit_adapt: bool = False, exit_adapt_max_scale: float = 1.3, exit_adapt_load: str = "", exit_adapt_save: str = "", exit_adapt_fixed: bool = False,
     brake_adapt: bool = False, brake_adapt_max_scale: float = 1.15, brake_adapt_load: str = "", brake_adapt_save: str = "", brake_adapt_fixed: bool = False,
     curve_adapt: bool = False, curve_adapt_only: str = "", curve_adapt_load: Sequence[str] = (), curve_adapt_save: str = "", curve_adapt_fixed: bool = False,
-    curve_adapt_max: str = "",
+    curve_adapt_max: str = "", curve_adapt_lat_real_max: float = 0.0,
 ) -> int:
     DATA.mkdir(parents=True, exist_ok=True)
     model = DATA / f"{experiment}_model.pt"
@@ -295,7 +297,7 @@ def run_isolated(
                 brake_adapt=brake_adapt, brake_adapt_max_scale=brake_adapt_max_scale, brake_adapt_load=brake_adapt_load, brake_adapt_save=brake_adapt_save,
                 brake_adapt_fixed=brake_adapt_fixed,
                 curve_adapt=curve_adapt, curve_adapt_only=curve_adapt_only, curve_adapt_load=curve_adapt_load, curve_adapt_save=curve_adapt_save,
-                curve_adapt_fixed=curve_adapt_fixed, curve_adapt_max=curve_adapt_max,
+                curve_adapt_fixed=curve_adapt_fixed, curve_adapt_max=curve_adapt_max, curve_adapt_lat_real_max=curve_adapt_lat_real_max,
             ),
             cwd=APP, env=env,
         ).returncode
@@ -428,6 +430,8 @@ if __name__ == "__main__":
     ap.add_argument("--curve-adapt-save", default="", help="Con --curve-adapt: guarda aquí el mapa (formato 2) con la cola limpia")
     ap.add_argument("--curve-adapt-fixed", action="store_true", help="Con --curve-adapt-load: usa el mapa y no aprende")
     ap.add_argument("--curve-adapt-max", default="", help="Con --curve-adapt: cotas absolutas, p. ej. «lat=14.6,exit=23.4,brake=13.2»")
+    ap.add_argument("--curve-adapt-lat-real-max", type=float, default=0.0,
+                    help="Con --curve-adapt: el canal lat no sube una curva cuyo lateral real (p90 del paso por curva) llega a esto, en m/s² (0 = sin freno, por defecto)")
     ap.add_argument("--brake-circle", type=float, default=14.6,
                     help="Con --brake-profile: radio del círculo de adherencia en m/s² (por defecto 14,6, D21)")
     ap.add_argument("--pedal-exit-slew", type=float, default=1.5,
@@ -552,8 +556,10 @@ if __name__ == "__main__":
         ap.error("--brake-adapt-fixed necesita --brake-adapt-load")
     if a.curve_adapt and (a.lat_adapt or a.exit_adapt or a.brake_adapt):
         ap.error("--curve-adapt no se mezcla con --lat-adapt / --exit-adapt / --brake-adapt (son sus alias)")
-    if (a.curve_adapt_only or a.curve_adapt_load or a.curve_adapt_save or a.curve_adapt_fixed or a.curve_adapt_max) and not a.curve_adapt:
-        ap.error("--curve-adapt-only, -load, -save, -fixed y -max necesitan --curve-adapt")
+    if (a.curve_adapt_only or a.curve_adapt_load or a.curve_adapt_save or a.curve_adapt_fixed or a.curve_adapt_max or a.curve_adapt_lat_real_max) and not a.curve_adapt:
+        ap.error("--curve-adapt-only, -load, -save, -fixed, -max y -lat-real-max necesitan --curve-adapt")
+    if a.curve_adapt_lat_real_max and not 8.0 <= a.curve_adapt_lat_real_max <= 20.0:
+        ap.error("--curve-adapt-lat-real-max va de 8 a 20 m/s² (0 = sin freno)")
     if a.curve_adapt_fixed and not a.curve_adapt_load:
         ap.error("--curve-adapt-fixed necesita --curve-adapt-load")
     if a.curve_adapt_fixed and a.curve_adapt_save:
@@ -621,7 +627,7 @@ if __name__ == "__main__":
                        brake_adapt=a.brake_adapt, brake_adapt_max_scale=a.brake_adapt_max_scale, brake_adapt_load=a.brake_adapt_load, brake_adapt_save=a.brake_adapt_save,
                        brake_adapt_fixed=a.brake_adapt_fixed,
                        curve_adapt=a.curve_adapt, curve_adapt_only=a.curve_adapt_only, curve_adapt_load=a.curve_adapt_load, curve_adapt_save=a.curve_adapt_save,
-                       curve_adapt_fixed=a.curve_adapt_fixed, curve_adapt_max=a.curve_adapt_max)
+                       curve_adapt_fixed=a.curve_adapt_fixed, curve_adapt_max=a.curve_adapt_max, curve_adapt_lat_real_max=a.curve_adapt_lat_real_max)
     log = latest_log(experiment, t0)
     if log is None:
         print("[experimental] no se encontró el log de la prueba; sin informe")

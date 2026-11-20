@@ -134,7 +134,7 @@ La razón de rodar libre se mide en la propia sesión: embrague suelto, gas pedi
 
 ## 3. Lo que queda fuera
 
-- `--steer-adapt` (punto 5b): con este esquema sería un cuarto canal (ganancia de la anticipación por curva; C2 es el primer caso, V121), **después** de que los tres funcionen.
+- `--steer-adapt` (punto 5b): con este esquema sería un cuarto canal (ganancia de la anticipación por curva; C2 es el primer caso, V121), **después** de que los tres funcionen. Diseño propuesto (2026-11-20): `DISENO_STEER_ADAPT.md`.
 - El teacher, el perfil de velocidad y el limitador de frenada no cambian.
 
 ## 4. Decisiones del usuario (2026-11-12, noche)
@@ -152,3 +152,11 @@ La razón de rodar libre se mide en la propia sesión: embrague suelto, gas pedi
 4. Integración en `learn_driver.py` (opciones nuevas y alias) y `aislado.py` (opciones y tope de `--brake-decel-straight`). **Hecho** (2026-11-12): `learn_driver.py` con `curve_adapt_cli.py`, y `aislado.py` con las opciones `--curve-adapt*` y el tope de `--brake-decel-straight`.
 5. ruff, basedpyright y tests completos; comando de la sesión «aprender» validado sin ejecutar `aislado.py`.
 6. Con juego: la sesión «aprender» y después la de «medir».
+
+## 6. Añadido tras V124 (2026-11-20, V125): lateral real en el canal `lat`
+
+El valor del canal `lat` es el límite del **perfil** (sobre la curvatura de la referencia), no el lateral que hace el coche: en V124 las 8 curvas en «tope» (14,6) hacían 12-14 m/s² reales en el paso por curva (p90). Por eso:
+
+- el canal `lat` mide el lateral real de sus ticks (`Tick.lat_accel` = `local_acceleration[0]`) y lo registra en las métricas (`lat_real_p90`, `lat_real_max`);
+- con `--curve-adapt-lat-real-max X` (apagado por defecto) una curva candidata a subir `lat` cuyo p90 real ya llega a X no sube: decisión **«limite»** con el motivo, y el turno pasa a la siguiente magnitud candidata de esa curva;
+- así la cota del perfil (`--curve-adapt-max lat=…`) se puede subir por encima de 14,6: el freno real y los criterios de «mala» (deriva, \|CTE\|, ruedas fuera) marcan el límite físico.

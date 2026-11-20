@@ -72,7 +72,19 @@ def test_new_options_channels_maps_and_maxima(tmp_path):
     assert rt.adapter.values("lat")[1] == pytest.approx(10.45)
 
 
+def test_real_lateral_ceiling_option_and_the_lateral_goes_into_the_tick(tmp_path):
+    args, ref = _parse(tmp_path, *RECETA, "--curve-adapt", "--curve-adapt-only", "lat", "--curve-adapt-lat-real-max", "15.5")
+    rt = cli.build(args, ref, 3500.0)
+    assert rt is not None and rt.adapter.cfg.lat_real_max == pytest.approx(15.5)
+    args, ref = _parse(tmp_path, *RECETA, "--curve-adapt", "--curve-adapt-only", "lat")
+    rt = cli.build(args, ref, 3500.0)
+    assert rt is not None and rt.adapter.cfg.lat_real_max is None  # apagado por defecto
+    assert cli._lat_accel(SimpleNamespace(local_acceleration=(-12.5, 0.1, 3.0))) == pytest.approx(-12.5)
+    assert cli._lat_accel(SimpleNamespace()) is None
+
+
 @pytest.mark.parametrize("argv, msg", [
+    (("--curve-adapt", "--curve-adapt-only", "exit", "--pedal-technique", "--curve-adapt-lat-real-max", "15"), "necesita el canal lat"),
     (("--curve-adapt", "--lat-adapt"), "no se mezcla"),
     (("--curve-adapt", "--curve-adapt-only", "gas"), "desconocidos"),
     (("--curve-adapt", "--curve-adapt-fixed"), "necesita --curve-adapt-load"),

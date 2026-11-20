@@ -25,6 +25,11 @@ Los síntomas comunes (|CTE|, deriva, ruedas fuera) se acumulan por canal, así 
 5. `ultimo_malo` se olvida tras `reprobe_laps` vueltas seguidas limpias en el límite, o al cargar un mapa con condiciones o reglaje distintos.
 
 El patinazo de la salida es **calibrado** (razón traseras / delanteras ÷ razón de rodar libre − 1, en %) y no cuenta con una rueda en el piano.
+
+**Lateral real** (2026-11-20, V125): el valor del canal `lat` es el límite del *perfil* (sobre la curvatura de la referencia), no el lateral que hace el coche
+(V124: C9 con 14,6 en el perfil hace 11-12,5 m/s² en el paso por curva). El canal `lat` mide por eso la aceleración lateral real de sus ticks (p90 y máximo, en
+las métricas) y, con `lat_real_max` (opción `--curve-adapt-lat-real-max`; apagado por defecto), no sube una curva cuyo p90 real ya llega a esa cota: decisión
+«limite», con el motivo. Así la cota del perfil (`maxima["lat"]`) se puede subir por encima de 14,6 sin ir a ciegas.
 """
 
 from __future__ import annotations
@@ -78,6 +83,8 @@ class CurveAdaptConfig:
     fixed: Tuple[str, ...] = ()  # canales congelados (se miden y se registran, pero no cambian): `--lat-adapt-fixed` y compañía
     # canal lat
     lat_min_ticks: int = 5
+    lat_real_max: Optional[float] = None  # m/s²: con el p90 del lateral real en el paso por curva ≥ esto, el canal lat no sube («limite»); None = sin freno
+    lat_real_pct: float = 0.9
     # canal exit
     spin_clean_pct: float = 5.0
     spin_bad_pct: float = 6.5
@@ -139,6 +146,7 @@ class Tick:
     clutch: int = 0
     steering: float = 0.0
     speed_ms: float = 0.0
+    lat_accel: Optional[float] = None  # aceleración lateral real (m/s², `local_acceleration[0]`); None si no se conoce
 
 
 def drift_deg(local_vx: float, local_vz: float, min_speed_ms: float = 5.0) -> float:
@@ -152,7 +160,7 @@ def drift_deg(local_vx: float, local_vz: float, min_speed_ms: float = 5.0) -> fl
 class _Acc:
     """Métricas de una curva y un canal en la vuelta en curso."""
 
-    __slots__ = ("n", "cte_max", "drift_max", "off", "grass", "one_off", "bound", "spin_max", "spin_n", "pedal_max", "scale_min", "over", "over_max")
+    __slots__ = ("n", "cte_max", "drift_max", "off", "grass", "one_off", "bound", "spin_max", "spin_n", "pedal_max", "scale_min", "over", "over_max", "lat_real")
 
     def __init__(self) -> None:
         self.n = 0
@@ -168,6 +176,7 @@ class _Acc:
         self.scale_min = 1.0
         self.over: List[float] = []
         self.over_max = float("-inf")
+        self.lat_real: List[float] = []
 
 
 class _State:
@@ -348,6 +357,8 @@ class CurveAdapter:
         a.off += 1 if n_off >= self.cfg.off_wheels else 0
         a.one_off += 1 if 0 < n_off < self.cfg.off_wheels else 0
         a.grass += 1 if sum(x in GRASS_TERRAIN for x in terrain) >= self.cfg.off_wheels else 0
+        if ch == "lat" and t.lat_accel is not None:
+            a.lat_real.append(abs(float(t.lat_accel)))
         if ch == "exit":
             a.bound += 1 if t.exit_bound else 0
             if t.gas > self.cfg.gas_min and t.clutch == 0 and not on_kerb:
@@ -360,6 +371,21 @@ class CurveAdapter:
     # ── criterio ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
     def _min_ticks(self, ch: str) -> int:
         return {"lat": self.cfg.lat_min_ticks, "exit": self.cfg.exit_min_ticks, "brake": self.cfg.brake_min_ticks}[ch]
+
+    def _lat_real_p(self, a: _Acc) -> Optional[float]:
+        """Percentil `lat_real_pct` del lateral real del canal lat en la vuelta, o None sin datos."""
+        if not a.lat_real:
+            return None
+        xs = sorted(a.lat_real)
+        return xs[min(len(xs) - 1, int(self.cfg.lat_real_pct * len(xs)))]
+
+    def _lat_real_block(self, a: _Acc) -> Optional[str]:
+        """Motivo para no subir el canal lat por el lateral real, o None."""
+        top = self.cfg.lat_real_max
+        p = self._lat_real_p(a)
+        if top is None or p is None or p < top:
+            return None
+        return f"lateral real p{round(self.cfg.lat_real_pct * 100)} {p:.1f} >= {top:g}"
 
     @staticmethod
     def _release_over(a: _Acc) -> float:
@@ -431,6 +457,12 @@ class CurveAdapter:
                     downs.append(f"C{z.id}.{ch}")
                 st.decision = decision
                 row[ch] = {"valor": round(st.value, 3), "decision": decision, "veredicto": verdict, "motivo": why, "metricas": self._metrics(ch, a)}
+            block = self._lat_real_block(self._acc[(z.id, "lat")]) if "lat" in cands else None
+            if block is not None:  # límite físico medido: el coche ya hace ese lateral; no sube y no gasta el turno de las otras magnitudes
+                cands.remove("lat")
+                st = self.state[z.id]["lat"]
+                st.decision = "limite"
+                row["lat"].update({"decision": "limite", "motivo": block})
             if cands:  # una subida por curva y vuelta, por turno
                 order = [self.channels[(self._turn[z.id] + k) % len(self.channels)] for k in range(len(self.channels))]
                 pick = next(ch for ch in order if ch in cands)
@@ -488,6 +520,8 @@ class CurveAdapter:
 
     def _metrics(self, ch: str, a: _Acc) -> Dict[str, Any]:
         m: Dict[str, Any] = {"n": a.n, "cte_max": round(a.cte_max, 2), "drift_max": round(a.drift_max, 1), "off": a.off, "una_rueda_fuera": a.one_off, "hierba": a.grass}
+        if ch == "lat" and a.lat_real:
+            m.update({"lat_real_p90": round(self._lat_real_p(a) or 0.0, 2), "lat_real_max": round(max(a.lat_real), 2)})
         if ch == "exit":
             m.update({"bound_frac": round(a.bound / a.n, 2) if a.n else 0.0, "spin_max_pct": round(a.spin_max, 2) if a.spin_n else None})
         if ch == "brake":

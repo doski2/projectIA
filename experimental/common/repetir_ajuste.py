@@ -63,6 +63,7 @@ def tick_of(r: dict) -> Tick:
         brake=float(v.get("game_brake", r.get("brake", 0.0))), limiter_scale=float(v.get("brake_scale", 1.0)), over_ms=float(r.get("over_profile_ms", 0.0)),
         rps=v.get("tyre_rps") or (0.0, 0.0, 0.0, 0.0), gear=int(r.get("gear", 0)), clutch=int(v.get("clutch", 0)),
         steering=float(r.get("steering", 0.0)), speed_ms=float(r.get("speed_kmh", 0.0)) / 3.6,
+        lat_accel=float(la[0]) if (la := v.get("local_accel")) and len(la) >= 3 else None,  # eje 0 = lateral en todos los log_schema (`tick_accels`)
     )
 
 
@@ -147,11 +148,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--curvas", type=Path, default=REPO / "circuito_virtual" / "pistas" / "sugo_gp" / "curvas.json")
     ap.add_argument("--largo", type=float, default=3567.01)
     ap.add_argument("--json", type=Path, default=None)
+    ap.add_argument("--max", default="", help="cotas absolutas, p. ej. «lat=16.5» (como --curve-adapt-max)")
+    ap.add_argument("--lat-real-max", type=float, default=0.0, help="freno del lateral real del canal lat en m/s² (como --curve-adapt-lat-real-max; 0 = sin freno)")
     a = ap.parse_args(argv)
     channels = [c.strip() for c in a.canales.split(",") if c.strip()]
     out = []
     for p in a.log:
-        res = replay(p, channels, parse_bases(a.bases), a.curvas, a.largo)
+        cfg = CurveAdaptConfig(lat_real_max=a.lat_real_max or None)
+        cfg.maxima.update(parse_bases(a.max) if a.max else {})
+        res = replay(p, channels, parse_bases(a.bases), a.curvas, a.largo, cfg)
         _print(res)
         print()
         out.append(res)

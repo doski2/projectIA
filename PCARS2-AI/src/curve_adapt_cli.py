@@ -1,7 +1,8 @@
 """Opciones de línea de órdenes del ajuste por curva y su manejo en el bucle de `learn_driver.py` (`curve_adapt.py`).
 
 Opciones nuevas: `--curve-adapt`, `--curve-adapt-only lat,exit,brake`, `--curve-adapt-load` (repetible: un mapa de formato 2, o `canal=ruta` para uno de formato 1),
-`--curve-adapt-save` (el mapa «limpio», con las dos últimas vueltas sin bajadas, y además `<mapa>_ultimo.json` en cada vuelta), `--curve-adapt-fixed` y `--curve-adapt-max lat=14.6,exit=23.4,brake=13.2`.
+`--curve-adapt-save` (el mapa «limpio», con las dos últimas vueltas sin bajadas, y además `<mapa>_ultimo.json` en cada vuelta), `--curve-adapt-fixed`, `--curve-adapt-max lat=14.6,exit=23.4,brake=13.2`
+y `--curve-adapt-lat-real-max` (el canal lat no sube una curva cuyo lateral real ya llega a esa cota; apagado por defecto).
 
 Las de antes (`--lat-adapt*`, `--exit-adapt*`, `--brake-adapt*`) siguen valiendo como alias con el mismo efecto: cada una activa su canal, su `-load` carga el mapa de
 formato 1 en ese canal, su `-fixed` congela ese canal, y la cota máxima sale como antes (lateral: el menor de `--lat-adapt-cap` y base × `--lat-adapt-max-scale`;
@@ -30,6 +31,8 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     g.add_argument("--curve-adapt-save", default="", help="Guarda aquí el mapa (formato 2) al cerrar cada vuelta, solo si las dos últimas no tuvieron ninguna bajada.")
     g.add_argument("--curve-adapt-fixed", action="store_true", help="Con --curve-adapt-load: usa el mapa y no aprende (se mide y se registra todo).")
     g.add_argument("--curve-adapt-max", default="", help="Cotas máximas absolutas en m/s², p. ej. «lat=14.6,exit=23.4,brake=13.2» (por defecto esas).")
+    g.add_argument("--curve-adapt-lat-real-max", type=float, default=0.0,
+                   help="El canal lat no sube una curva cuyo lateral real (p90 del paso por curva) ya llega a esto, en m/s²: decisión «limite» (0 = sin freno, por defecto).")
     # alias de las opciones de antes
     g.add_argument("--lat-adapt", action="store_true", help="Alias: --curve-adapt con el canal lat.")
     g.add_argument("--lat-adapt-max-scale", type=float, default=DEFAULT_SCALE["lat"], help="Alias: cota del canal lat = base × esto (sin pasar de --lat-adapt-cap).")
@@ -92,6 +95,11 @@ def build(args: Any, reference: str, track_length: float) -> Optional["CurveRunt
             raise SystemExit(f"--curve-adapt-only: canales desconocidos {sorted(bad)} (lat, exit, brake)")
         channels = only or list(CHANNELS)
         cfg.maxima.update(_parse_max(str(getattr(args, "curve_adapt_max", "") or "")))
+        real_max = float(getattr(args, "curve_adapt_lat_real_max", 0.0) or 0.0)
+        if real_max:
+            if "lat" not in channels:
+                raise SystemExit("--curve-adapt-lat-real-max necesita el canal lat")
+            cfg.lat_real_max = real_max
         cfg.learn = not getattr(args, "curve_adapt_fixed", False)
         for item in getattr(args, "curve_adapt_load", []) or []:
             ch, sep, path = str(item).partition("=")
@@ -142,7 +150,8 @@ def build(args: Any, reference: str, track_length: float) -> Optional["CurveRunt
         print(f"[Learn] ajuste por curva: mapa {path}" + (f" (canal {ch})" if ch else "") + " (se aplica al llegar las condiciones de hoy; si no son compatibles se ignora)")
     estado = "fijo" if not cfg.learn else ("aprende" + (f", fijos: {','.join(cfg.fixed)}" if cfg.fixed else ""))
     print(f"[Learn] ajuste por curva: canales {','.join(adapter.channels)} ({estado}) | bases " + " ".join(f"{ch}={bases[ch]:g}" for ch in adapter.channels)
-          + " | cotas " + " ".join(f"{ch}={cfg.minima[ch]:g}-{cfg.maxima[ch]:g}" for ch in adapter.channels) + " m/s²")
+          + " | cotas " + " ".join(f"{ch}={cfg.minima[ch]:g}-{cfg.maxima[ch]:g}" for ch in adapter.channels) + " m/s²"
+          + (f" | lateral real hasta {cfg.lat_real_max:g}" if cfg.lat_real_max else ""))
     return CurveRuntime(adapter, save, str(getattr(args, "experiment", "") or ""), int(track_length),
                         setup_path=Path(reference).with_name("reglaje_vigente.json"))
 
@@ -160,8 +169,17 @@ def tick_from(telem: Any, timings: Any, decision: Any, final: Any, teacher: Any,
         tyre_c=(sum(tyres) / len(tyres)) if tyres else None, phase=str(teacher.phase), exit_bound=bool(teacher.exit_bound),
         gas=float(final[0]), gas_req=float(final[0]), brake=float(final[1]), limiter_scale=float(brake_slip.scale) if brake_slip is not None else 1.0,
         over_ms=over, rps=tuple(telem.tyre_rps), gear=int(getattr(telem, "gear", 0) or 0), clutch=int(getattr(telem, "clutch", 0) or 0),
-        steering=float(final[2]), speed_ms=float(telem.speed),
+        steering=float(final[2]), speed_ms=float(telem.speed), lat_accel=_lat_accel(telem),
     )
+
+
+def _lat_accel(telem: Any) -> Optional[float]:
+    """Aceleración lateral real: eje 0 de `local_acceleration` (el que el log graba como `lat_accel` desde `log_schema` 3)."""
+    la = getattr(telem, "local_acceleration", None)
+    try:
+        return float(la[0]) if la is not None else None
+    except (TypeError, IndexError, ValueError):
+        return None
 
 
 class CurveRuntime:

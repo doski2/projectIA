@@ -22,12 +22,13 @@ def _ad(channels=None, **cfg) -> CurveAdapter:
 
 
 def _tick(lap: int, d: float, phase: str = "drive", cte: float = 0.3, deriva: float = 0.0, terreno=(0, 0, 0, 0), gas: float = 0.1, gear: int = 3,
-          patinazo: float = 0.0, recorta: bool = True, sobre: float = -0.8, pedal: float = 0.0, limitador: float = 1.0, tyre: Optional[float] = None) -> Tick:
+          patinazo: float = 0.0, recorta: bool = True, sobre: float = -0.8, pedal: float = 0.0, limitador: float = 1.0, tyre: Optional[float] = None,
+          lat_real: Optional[float] = None) -> Tick:
     beta = math.radians(deriva)
     rear = 80.0 * RAZON * (1.0 + patinazo / 100.0)
     return Tick(lap=lap, s=float(d), signed_cte=cte, local_vx=20.0 * math.sin(beta), local_vz=-20.0 * math.cos(beta), terrain=terreno, tyre_c=tyre,
                 phase=phase, exit_bound=recorta, gas=gas, gas_req=gas, brake=pedal, limiter_scale=limitador, over_ms=sobre,
-                rps=(80.0, 80.0, -rear, -rear), gear=gear, clutch=0, steering=0.0, speed_ms=30.0)
+                rps=(80.0, 80.0, -rear, -rear), gear=gear, clutch=0, steering=0.0, speed_ms=30.0, lat_accel=lat_real)
 
 
 def _vuelta(ad: CurveAdapter, lap: int, lat: Optional[Dict[int, dict]] = None, salida: Optional[Dict[int, dict]] = None,
@@ -98,6 +99,28 @@ def test_first_lap_does_not_count_and_a_curve_needs_two_clean_laps_then_climbs_o
     assert ad.state[1]["brake"].value == pytest.approx(11.0 * 1.04)
     r = _vuelta(ad, 6)
     assert _dec(r, 1, "lat") == "sube"
+
+
+def test_lat_channel_records_the_real_lateral_and_without_a_ceiling_still_climbs():
+    ad = _ad()
+    _vuelta(ad, 1)
+    r = _vuelta(ad, 2, lat={1: {"lat_real": -13.0}})
+    m = r["curvas"]["1"]["lat"]["metricas"]
+    assert m["lat_real_p90"] == pytest.approx(13.0) and m["lat_real_max"] == pytest.approx(13.0)
+    assert "lat_real_p90" not in r["curvas"]["2"]["lat"]["metricas"]  # sin lateral en los ticks, sin métrica
+    r = _vuelta(ad, 3, lat={1: {"lat_real": -13.0}})
+    assert _dec(r, 1, "lat") == "sube"  # `lat_real_max` apagado por defecto: la receta conduce igual
+
+
+def test_real_lateral_ceiling_stops_the_lat_channel_as_limit_and_passes_the_turn():
+    ad = _ad(lat_real_max=12.5)
+    _vuelta(ad, 1)
+    _vuelta(ad, 2, lat={1: {"lat_real": 13.0}, 2: {"lat_real": 11.0}})
+    r = _vuelta(ad, 3, lat={1: {"lat_real": 13.0}, 2: {"lat_real": 11.0}})
+    assert _dec(r, 1, "lat") == "limite" and ad.state[1]["lat"].value == 9.5
+    assert "lateral real p90 13.0" in r["curvas"]["1"]["lat"]["motivo"]
+    assert _dec(r, 1, "exit") == "sube"  # el turno no se pierde: sube la siguiente magnitud candidata
+    assert _dec(r, 2, "lat") == "sube"  # por debajo de la cota real, sube como siempre
 
 
 def test_one_bad_lap_is_only_a_warning_and_two_of_the_last_three_go_down_and_freeze():
