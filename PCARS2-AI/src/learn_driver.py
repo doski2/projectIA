@@ -126,7 +126,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--upshift-rpm", type=float, default=0.0,
-        help="Rpm a las que sube el cambio automático (punto 2b del PENDIENTE). 0 = producción (el 0,87 de max_rpm, ≈ 6600).",
+        help="Rpm a las que sube el cambio automático (V115-V116). 0 = producción (el 0,87 de max_rpm, ≈ 6600).",
     )
     parser.add_argument(
         "--steer-ff-gain", type=float, default=0.0,

@@ -1,6 +1,6 @@
 # Ajuste unificado de las curvas (diseño para revisar, 2026-11-12)
 
-Estado: **propuesta, sin código**. Parte del diseño del 2026-11-08 (PENDIENTE, «Siguiente», punto 8) y de lo aprendido después: V106 (bajada de C5 por el piano), V122-V123 (el techo de patinazo lo pone `exit_adapt` y está cerca del límite útil) y la filosofía de los ajustes (memoria `feedback-filosofia-adapt-por-curva`: por curva, pasos pequeños, parar en el límite físico, no bajar por una vuelta suelta).
+Estado: **hecho y probado en el juego** (V124). Parte del diseño del 2026-11-08 (`PENDIENTE_ARCHIVO.md`, «Siguiente», punto 8) y de lo aprendido después: V106 (bajada de C5 por el piano), V122-V123 (el techo de patinazo lo pone `exit_adapt` y está cerca del límite útil) y la filosofía de los ajustes (memoria `feedback-filosofia-adapt-por-curva`: por curva, pasos pequeños, parar en el límite físico, no bajar por una vuelta suelta).
 
 ## 1. Qué hay hoy y qué falla
 

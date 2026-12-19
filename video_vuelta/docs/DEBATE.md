@@ -3,7 +3,7 @@
 > **Histórico (2026-11-08).** Lo decidido está en `DECISIONES.md` (D1-D12) y cómo repetirlo en `PROCEDIMIENTO.md`; el estado vigente, en `README.md`. Lo de abajo, sobre todo «Pendiente para la próxima sesión», **no está al día**.
 
 Documento de debate. Aquí se discutió y se decidió; lo decidido pasó a `DECISIONES.md` (D1, D2...) con la
-fecha. Punto de partida: D1c en `circuito_virtual/docs/PENDIENTE.md` («Al retomar», tareas 1 y 9, y
+fecha. Punto de partida: D1c en `circuito_virtual/docs/PENDIENTE_ARCHIVO.md` («Al retomar», tareas 1 y 9, y
 «Siguiente», punto 6).
 
 ## 1. Qué queremos del vídeo
@@ -87,7 +87,7 @@ Pregunta: ¿qué más tiene que guardar para que una grabación de dentro de un 
 Mejoras abiertas, con su efecto esperado (D8-D9): campo de visión de 90° (ver el borde derecho desde ≈ 7 m en vez de ≈ 11 m), cabeceo del chasis con `ride_height` (sesgo −0,25 m del borde
 derecho a más de 110 km/h), antialiasing (líneas lejanas rotas), red a 512×288. Más fps no ayuda; más resolución solo en lo lejano.
 
-## Pendiente para la próxima sesión (el mismo texto, con comandos, está en `circuito_virtual/docs/PENDIENTE.md`, «Al retomar» 1b)
+## Pendiente para la próxima sesión (el mismo texto, con comandos, está en `circuito_virtual/docs/PENDIENTE_ARCHIVO.md`, «Al retomar» 1b)
 
 1. Vuelta manual metiendo las ruedas en la hierba (solo log, `sesion_manual.py`; el juego puede ir en ventana) y `verificar_limite.py`.
 2. Grabar 2 vueltas con 90° de campo de visión; manifiesto, sincronía, `calibrar_camara.py --escribir`, comprobar la focal y recalcular la máscara de carrocería.

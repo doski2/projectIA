@@ -86,7 +86,6 @@ En la raíz no se dejan scripts ni archivos sueltos.
 ## Por hacer
 
 - Corregir los 21 errores de basedpyright (revisión del 19/12).
-- Recortar `circuito_virtual/docs/PENDIENTE.md` (139 kB): dejar lo vigente y pasar lo hecho a un archivo histórico.
 - Partir `learn_driver.py` y `environment.py`, los dos archivos de código más largos (más de 1000 líneas).
 - Que las pruebas se pasen solas en GitHub con cada subida (hay que separar las que necesitan Windows).
 - Que `revision.py` señale los campos vacíos y los eventos `curve_adapt` del último log.
@@ -95,6 +94,7 @@ En la raíz no se dejan scripts ni archivos sueltos.
 
 | Fecha | Tema / qué | Arreglo |
 | --- | --- | --- |
+| 19/12/2026 | **Orden.** `circuito_virtual/docs/PENDIENTE.md` (139 kB) mezclaba lo vigente con recetas superadas | Reescrito solo con lo vigente; el texto completo, en `PENDIENTE_ARCHIVO.md` |
 | 19/12/2026 | **Orden.** Sin README en la raíz y con scripts sueltos | README, este archivo, `pruebas.bat` y `herramientas/revision.py`; `__summarize_tb.py` pasa a `herramientas/resumen_tensorboard.py` (sin ruta fija) y la referencia UDP a `docs/`. El usuario retira `fix_markdownlint.py` |
 | 19/12/2026 | **Salud.** 929 pruebas en verde (615 + 86 + 152 + 76) y ruff limpio; basedpyright da 21 errores de tipos, que ya estaban | Abierto (ver «Por hacer») |
 | 19/12/2026 | **Sesiones.** La última es del 21/11 (V128, nieve). Sin hacer: «aprender 2» en seco y banda 110 en nieve | Conducir antes de añadir más |

@@ -94,7 +94,7 @@ PY video_vuelta\src\pasillo_a_observaciones.py <mapa_bordes_corregido.json> --sa
 PY circuito_virtual\src\linea_optima.py --coche-a1-mu 9 --tope-kmh 125 --max-barridos 80 --pasillo-estricto --salto-max-rel 1.0 --margen 0.6 --curvatura-local-rel 1.2 --observaciones observaciones_pasillo_d11.json --nombre sugo_optima_a1mu9c12d11
 ```
 
-3. **Sesión de una variable** (solo cambia `--reference`), con el usuario atento y Ctrl+C a mano: comando en «Comandos vigentes» de `circuito_virtual/docs/PENDIENTE.md` (Sesión D). Qué mirar: ticks con rueda fuera (terreno 7) por tramo, el
+3. **Sesión de una variable** (solo cambia `--reference`), con el usuario atento y Ctrl+C a mano: ejemplo en «Comandos vigentes» de `circuito_virtual/docs/PENDIENTE_ARCHIVO.md` (Sesión D). Qué mirar: ticks con rueda fuera (terreno 7) por tramo, el
    tiempo frente al control del día, y la holgura de la rueda. **Los mapas de agarre, gas y frenada se aprendieron con la línea anterior**: si la línea cambia mucho, reaprenderlos.
 4. Si en la sesión salen metros con ruedas fuera que no esperabas: vuelta extra de zigzag por lado (paso 2) con el mapa corregido como `--bordes` y rehacer el paso 4 con los cuatro logs.
 

@@ -36,7 +36,8 @@ cumple el criterio de volante). Lo que falta y los comandos vigentes están en `
 | --- | --- |
 | `docs/PLAN.md` | Plan D0-D5: coordenadas (s, n), mapeo de bordes, línea óptima, exploración y selección aprendida |
 | `docs/DECISIONES.md`, `DIARIO.md` | Registro de decisiones (V1...) y diario de esta carpeta; la historia anterior está en `experimental/docs/` |
-| `docs/PENDIENTE.md` | Estado actual, comandos vigentes y orden de trabajo |
+| `docs/PENDIENTE.md` | Estado actual, comandos vigentes y orden de trabajo (solo lo vigente) |
+| `docs/PENDIENTE_ARCHIVO.md` | Histórico: el PENDIENTE completo hasta el 2026-11-21 |
 | `src/perfil_velocidad.py` | Modelo del coche y de la pista: solver de perfil de velocidad de adelante y atrás (A2) |
 | `src/mapa.py` | Mapa en coordenadas (s, n): eje, curvatura, pendiente, bordes, `sn_a_xz` / `xz_a_sn` (D0) |
 | `src/linea_suave.py` | Suavizado de la referencia en las rectas (H61) |

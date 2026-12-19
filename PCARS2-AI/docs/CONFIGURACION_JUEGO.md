@@ -203,8 +203,8 @@ embrague»
   (2 N/mm frente a 20): casi toda la rigidez al balanceo está delante, así que el eje delantero
   carga la transferencia lateral y trabaja más. **No se ha tocado.** Candidatos, cada uno con su
   sesión de una variable y reaprendiendo los mapas (un cambio de suspensión cambia el agarre por
-  curva): presiones (tarea 6 de `circuito_virtual/docs/PENDIENTE.md`), barra trasera más dura y,
-  solo con las temperaturas izquierda / centro / derecha leídas por nosotros (tarea 8a), la caída.
+  curva): presiones («Bloque de reglaje» de `circuito_virtual/docs/PENDIENTE.md`), barra trasera más dura y,
+  solo con las temperaturas izquierda / centro / derecha leídas por nosotros («Después», punto 4), la caída.
 
 ## Controles → Esquema de controles (captura 2026-10-25)
 

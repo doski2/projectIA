@@ -228,7 +228,7 @@ C:\Users\doski\projectIA\.venv\Scripts\python.exe C:\Users\doski\projectIA\exper
 Dos clases de frenada: las **6 de recta** salen como en las fuentes (pedal alto al principio, pico al 13-28 % de la frenada, 16-37 % de la energía con el coche girando); las **10 cortas encadenadas** entre curvas empiezan ya girando con 3-10 m/s² laterales, de ahí los rebotes. El lateral sube (p99 12,4-12,8; hasta 65 ticks por vuelta > 13 m/s²) y con él el \|CTE\| y la deriva en las S.
 
 **Por qué el círculo 10:** el perfil estima el lateral con v² · κ de la línea (≈ 10 m/s² en el límite con `--lat-accel-limit 9` y offset 1,0); el coche hace 14,0-14,8, ≈ 1,45 veces. En unidades de la línea el círculo real es 14,6 / 1,45 ≈ 10. Con 11 la combinada de 2397 m llegó a √(11,5² + 10,5²) = 15,6 m/s².
-Orden: F1-1b (círculo 10) → F1-2 (`a_b` 10 + limitador de deslizamiento) → después `--lat-accel-limit 10` (sesión B de `PENDIENTE.md`) con la ley de frenada que quede.
+Orden: F1-1b (círculo 10) → F1-2 (`a_b` 10 + limitador de deslizamiento) → después `--lat-accel-limit 10` (sesión B de `PENDIENTE_ARCHIVO.md`) con la ley de frenada que quede.
 
 ## 9. Curvas numeradas de Sugo (V70)
 
