@@ -3,6 +3,8 @@
 Lo más reciente arriba. Historia anterior en `experimental/docs/DIARIO.md`. Las «V» son entradas del
 registro de decisiones (`DECISIONES.md`), no versiones del software.
 
+- **2026-12-19 (noche) — La barra trasera se queda en 2 (V145).** En tiempo empata con la de 6 (1:40.608 frente a 1:40.571 de media) y el coche derrapa menos en casi todas las curvas, sobre todo a la salida de C1. Siguiente, otro día: «aprender» con la barra en 2 y el tope en 185. Hecha también la revisión general de mantenimiento.
+
 - **2026-12-19 (noche) — Tope a 185 km/h: récord de 1:40.447 (V144).** Un cuarto de segundo menos de media, casi todo en las frenadas de C9 y C1. El tope se queda ahí: subirlo más casi no daría tiempo. C1 vuelve a derrapar algo más a la salida (5,9°). Siguiente, la misma sesión con la barra trasera en 2, para decidir por fin cuál se queda.
 
 - **2026-12-19 (noche) — Base nueva con el tope en 175: 1:40.815 de media (V143).** El mapa montado a mano es algo más rápido que «aprender» y mucho más regular: 0,19 s entre la mejor y la peor vuelta. C1 ya no pasa de 5,5° de deriva, justo en el límite. Siguiente, el tope a 185 km/h, para lo que se ha subido el límite de seguridad de la 4.ª.
