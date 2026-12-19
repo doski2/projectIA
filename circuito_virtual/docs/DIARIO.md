@@ -3,6 +3,8 @@
 Lo más reciente arriba. Historia anterior en `experimental/docs/DIARIO.md`. Las «V» son entradas del
 registro de decisiones (`DECISIONES.md`), no versiones del software.
 
+- **2026-12-19 (noche) — El tope de 155 km/h cuesta unos 2 segundos por vuelta (V139).** El coche pasa casi un cuarto de la vuelta a medio gas, pegado al tope; el simulador da 1:41.1 con 165 y 1:40.1 con 185. «Medir 5» salió con la pista 5 °C más fría y no sirve para decidir la barra: hay que repetirla. Además, el volante oscila en C2 y C9, y se ajustará cuando las velocidades sean las definitivas.
+
 - **2026-12-19 (noche) — Barra trasera a 6 N/mm: primera vuelta por debajo de 1:42, 1:41.959 (V138).** El coche va algo más rápido, pero menos regular, con un susto en C2 y más derrape en C4. Las gomas traseras no se calientan más, que era lo que se buscaba, y con el mismo mapa la ganancia es mínima. Falta «medir» para saber si la barra se queda.
 
 - **2026-12-19 (tarde) — «Aprender 4»: el ajuste toca techo en 1:42.1 (V137).** Trece vueltas seguidas entre 1:42.07 y 1:42.24, sin salidas, pero sin ganar nada claro a la base. La regla nueva funciona en C4 y C5; en C2 culpaba a la curva anterior de un exceso que era suyo, y ya está corregida. Toca pasar al reglaje, empezando por la barra trasera.

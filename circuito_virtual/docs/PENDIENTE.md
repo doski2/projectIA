@@ -1,6 +1,6 @@
 # Pendiente de circuito_virtual
 
-Estado al **2026-12-19** (V1-V138; última sesión, la del 2026-12-19). Aquí va **solo lo vigente**: qué toca, los comandos
+Estado al **2026-12-19** (V1-V139; última sesión, la del 2026-12-19). Aquí va **solo lo vigente**: qué toca, los comandos
 y las reglas. Cuando algo se termina, sale de aquí: la decisión y sus cifras van a `DECISIONES.md` y la historia a
 `DIARIO.md`.
 
@@ -17,16 +17,18 @@ y las reglas. Cuando algo se termina, sale de aquí: la decisión y sus cifras v
 | --- | --- | --- |
 | **Mejor vuelta** | **1:41.959** (V138, `20261219T174800Z`, aprendiendo, barra trasera en 6); **base medida: 1:42.215 de media** en 7 vueltas (V135) | **2:13.8** (V128, `20261120T235705Z`), aún bajando ≈ 0,3 s por vuelta |
 | **Receta** | Banda 155, 4.ª marcha, cambio a 7400 rpm, preview 0,5, `k_heading` 1,0, `--curve-adapt --curve-adapt-linked` | Banda 110, lateral base 5, frenada 5, círculos 6 / 7, neumáticos de lluvia, `--curve-adapt` |
-| **Mapa de partida** (`pistas/sugo_gp/mapas_curva/`) | Barra en 6: `seco_b155_pv05_t18_medir5.json` (sin medir). Barra en 2: `seco_b155_pv05_t18_medir4.json` (medido en V135) | `nieve_b110_t13.json` |
+| **Mapa de partida** (`pistas/sugo_gp/mapas_curva/`) | Barra en 6: `seco_b155_pv05_t18_medir5.json` (medido solo con 13 °C, V139). Barra en 2: `seco_b155_pv05_t18_medir4.json` (medido en V135) | `nieve_b110_t13.json` |
 | **Condiciones** | Pista 18 °C, ambiente 10 °C, nublado, viento 0 | Pista 13 °C, ambiente 10 °C, `rain` 91-102 |
-| **Siguiente** | «medir 5», con la barra trasera en 6 | Banda 110 otra vez |
+| **Siguiente** | Repetir «medir 5» a 18 / 10 °C y después «tope 165» | Banda 110 otra vez |
 
 - **Línea de referencia:** `sugo_optima_a1mu9c12d11.json` (V105), con el pasillo medido por vídeo.
 - **Ajuste por curva** (`curve_adapt.py`, V124): tres canales por curva en valores absolutos, `lat` (límite lateral), `exit`
   (gas de salida) y `brake` (frenada). Las opciones `--lat/exit/brake-adapt*` son alias. Además del mapa limpio escribe
   `<mapa>_ultimo.json` en cada vuelta. Con `--curve-adapt-linked` (V130), lo que pasa en una curva sin frenada previa también
   frena a la anterior (C5 → C6). Con `--curve-adapt-exit-to-lat` (V136-V137), la salida mala que no arregla el gas la paga `lat`.
-- **Qué limita el tiempo (V134, V137):** con este reglaje, subir `lat` ya casi no da tiempo. C1-C2 se sale a 15,5
+- **Qué limita el tiempo, lo primero (V139):** el tope de 155 km/h. El coche pasa ≈ 24 s por vuelta pegado a él a medio gas;
+  el simulador da −1,1 s con 165, −1,8 con 175 y −2,2 con 185.
+- **Y en las curvas (V134, V137):** con este reglaje, subir `lat` ya casi no da tiempo. C1-C2 se sale a 15,5
   de `lat` (V134) y C2 se abre 2,7 m a 15,96 (V137); C4 no gana por encima de 15,2 y C10 se abre desde 15,8. C7, C8, C9 y C14 llegan limpias a la cota de 16,5. La mayor pérdida que queda (≈ 1,1 s en V125,
   cota superior) es la salida con el gas recortado, que se gana con reglaje y trazada.
 - **Código:** `log_schema` 5. Cada opción del teacher es opt-in y su valor por defecto es el de producción.
@@ -40,14 +42,20 @@ algo, se actualiza ese archivo. Anotar pista y ambiente, `git status` limpio y C
 
 ### En seco, por orden
 
-1. **«Medir 5»:** 8 vueltas con `seco_b155_pv05_t18_medir5.json` congelado y la barra trasera en 6, frente a V135 (media de
-   1:42.198 con el cálculo de pausas de V137-V138; 0,15 s entre la mejor y la peor). Vigilar C4 y C5-C6.
-2. **Decidir la barra:** se queda en 6 si la media baja de 1:42.10 sin salidas; si no, vuelve a 2 (garaje y
-   `reglaje_vigente.json`). Si lo ganado está solo en C5-C6, medir `medir5` también con la barra en 2 antes de decidir (V138).
-3. **Umbrales provisionales** del ajuste: fijarlos con lo visto (la deriva ya roza 5,5°) y, si hace falta, pasos más finos
+1. **Repetir «medir 5»**, 8 vueltas, con la barra trasera en 6 y **la pista a 18 °C y el ambiente a 10 °C** (la de V139 salió a
+   13 / 8 °C y no vale). Frente a V135: media de 1:42.198 con el cálculo de pausas de V137-V139. La barra se queda en 6 si la
+   media baja de 1:42.10 sin salidas; si no, vuelve a 2 (garaje y `reglaje_vigente.json`). Si lo ganado está solo en C5-C6,
+   medir `medir5` también con la barra en 2 antes de decidir (V138).
+2. **«Tope 165»**, 8 vueltas con el mismo mapa congelado y las mismas condiciones; si la barra vuelve a 2, con `medir4`. Se
+   esperan ≈ 1,1 s menos. **Usuario delante y Ctrl+C:** nunca se ha frenado desde ahí en vuelta completa, y la vuelta 1 ya llega
+   al tope. Se miran las frenadas del final de recta, la temperatura de los discos y el daño de motor. Si frena bien, 175 y
+   después 185, una sesión por paso (V139).
+3. **Volante**, con las velocidades definitivas: oscila una vez por segundo en C2 y C9 (V139). Una ganancia por sesión
+   (contravolante, `k_heading`, anticipación), y el canal `steer` por curva si no basta: [DISENO_STEER_ADAPT.md](DISENO_STEER_ADAPT.md),
+   sin código.
+4. **Umbrales provisionales** del ajuste: fijarlos con lo visto (la deriva ya roza 5,5°) y, si hace falta, pasos más finos
    de `exit` y `brake` cerca del límite.
-4. **Resto del reglaje**, un cambio cada vez con «aprender» + «medir» (ver «Bloque de reglaje»).
-5. **Canal `steer`** por curva, con C2 primero: [DISENO_STEER_ADAPT.md](DISENO_STEER_ADAPT.md), sin código.
+5. **Resto del reglaje**, un cambio cada vez con «aprender» + «medir» (ver «Bloque de reglaje»).
 6. **Datos «oro»** del teacher estable para el BC v2, y otra pista.
 
 Los comandos están en «Comandos vigentes».
@@ -68,10 +76,16 @@ llega a 4,1° (V128).
 Los lanza el usuario, con el juego delante y Ctrl+C si el coche oscila o se sale. Una sesión nueva cambia **una** opción y el
 nombre del experimento. Antes de dar por bueno un comando: `experimental/common/validar_comando.py <archivo con el comando>`.
 
-**«medir 5»** (seco, la próxima sesión):
+**«medir 5», repetición** (seco, la próxima sesión; pista 18 °C, ambiente 10 °C):
 
 ```text
-C:\Users\doski\projectIA\.venv\Scripts\python.exe C:\Users\doski\projectIA\experimental\common\aislado.py --teacher-only --speed-band 155 --max-gear 4 --upshift-rpm 7400 --lat-accel-limit 9.5 --steer-ff-gain 0.003 --steer-ff-v0-kmh 0 --steer-ff-cap-kmh 100 --steer-preview-s 0.5 --steer-slip-gain 8 --lat-gain-v0-kmh 70 --steer-heading-gain 1.0 --throttle-max 1.0 --brake-decel-straight 11 --brake-overspeed-straight-ms 2.5 --brake-slip-limit 0.25 --brake-slip-hold 0.85 --pedal-technique --brake-profile --brake-circle 10 --exit-circle 18 --profile-peak-min-m 60 --profile-peak-min-kmh 8 --curve-adapt --curve-adapt-fixed --curve-adapt-load C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\mapas_curva\seco_b155_pv05_t18_medir5.json --curve-adapt-max lat=16.5 --reference C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\sugo_optima_a1mu9c12d11.json --experiment a2_optA1mu9c12_155_g4_up7400_lat95_slip8_v70_ff0_cap100_pv05_kh10_gas1_fr11_perfil_c10_slip_exit18_curva_mide5_barra6_cota165_dif60_frenos55_comb12_refd11_l8 --laps 8
+C:\Users\doski\projectIA\.venv\Scripts\python.exe C:\Users\doski\projectIA\experimental\common\aislado.py --teacher-only --speed-band 155 --max-gear 4 --upshift-rpm 7400 --lat-accel-limit 9.5 --steer-ff-gain 0.003 --steer-ff-v0-kmh 0 --steer-ff-cap-kmh 100 --steer-preview-s 0.5 --steer-slip-gain 8 --lat-gain-v0-kmh 70 --steer-heading-gain 1.0 --throttle-max 1.0 --brake-decel-straight 11 --brake-overspeed-straight-ms 2.5 --brake-slip-limit 0.25 --brake-slip-hold 0.85 --pedal-technique --brake-profile --brake-circle 10 --exit-circle 18 --profile-peak-min-m 60 --profile-peak-min-kmh 8 --curve-adapt --curve-adapt-fixed --curve-adapt-load C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\mapas_curva\seco_b155_pv05_t18_medir5.json --curve-adapt-max lat=16.5 --reference C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\sugo_optima_a1mu9c12d11.json --experiment a2_optA1mu9c12_155_g4_up7400_lat95_slip8_v70_ff0_cap100_pv05_kh10_gas1_fr11_perfil_c10_slip_exit18_curva_mide5b_barra6_cota165_dif60_frenos55_comb12_refd11_l8 --laps 8
+```
+
+**«tope 165»** (seco, después; solo cambian `--speed-band` y el nombre):
+
+```text
+C:\Users\doski\projectIA\.venv\Scripts\python.exe C:\Users\doski\projectIA\experimental\common\aislado.py --teacher-only --speed-band 165 --max-gear 4 --upshift-rpm 7400 --lat-accel-limit 9.5 --steer-ff-gain 0.003 --steer-ff-v0-kmh 0 --steer-ff-cap-kmh 100 --steer-preview-s 0.5 --steer-slip-gain 8 --lat-gain-v0-kmh 70 --steer-heading-gain 1.0 --throttle-max 1.0 --brake-decel-straight 11 --brake-overspeed-straight-ms 2.5 --brake-slip-limit 0.25 --brake-slip-hold 0.85 --pedal-technique --brake-profile --brake-circle 10 --exit-circle 18 --profile-peak-min-m 60 --profile-peak-min-kmh 8 --curve-adapt --curve-adapt-fixed --curve-adapt-load C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\mapas_curva\seco_b155_pv05_t18_medir5.json --curve-adapt-max lat=16.5 --reference C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\sugo_optima_a1mu9c12d11.json --experiment a2_optA1mu9c12_165_g4_up7400_lat95_slip8_v70_ff0_cap100_pv05_kh10_gas1_fr11_perfil_c10_slip_exit18_curva_tope165_mide5_barra6_cota165_dif60_frenos55_comb12_refd11_l8 --laps 8
 ```
 
 **«aprender»** (seco; hecha en V138 con la barra en 6, es la plantilla para aprender tras un cambio de reglaje):
