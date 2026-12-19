@@ -3,6 +3,8 @@
 Lo más reciente arriba. Historia anterior en `experimental/docs/DIARIO.md`. Las «V» son entradas del
 registro de decisiones (`DECISIONES.md`), no versiones del software.
 
+- **2026-12-19 (noche) — Tope a 185 km/h: récord de 1:40.447 (V144).** Un cuarto de segundo menos de media, casi todo en las frenadas de C9 y C1. El tope se queda ahí: subirlo más casi no daría tiempo. C1 vuelve a derrapar algo más a la salida (5,9°). Siguiente, la misma sesión con la barra trasera en 2, para decidir por fin cuál se queda.
+
 - **2026-12-19 (noche) — Base nueva con el tope en 175: 1:40.815 de media (V143).** El mapa montado a mano es algo más rápido que «aprender» y mucho más regular: 0,19 s entre la mejor y la peor vuelta. C1 ya no pasa de 5,5° de deriva, justo en el límite. Siguiente, el tope a 185 km/h, para lo que se ha subido el límite de seguridad de la 4.ª.
 
 - **2026-12-19 (noche) — Primera vuelta por debajo de 1:41: 1:40.678 (V142).** «Aprender» con el tope en 175 gana 0,2 s de media, sobre todo en C2, C6 y C14. C1 sigue derrapando a la salida si entra demasiado rápida, así que el mapa nuevo la frena un poco. Siguiente, medir ese mapa congelado y luego subir el tope a 185.

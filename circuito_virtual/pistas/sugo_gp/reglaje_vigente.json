@@ -11,7 +11,7 @@
     "puntera_deg": {"delante": -0.2, "detras": 0.4},
     "altura_mm": {"delante": 85, "detras": 95},
     "muelle_n_mm": {"delante": 48, "detras": 38},
-    "barra_n_mm": {"delante": 20, "detras": 6}
+    "barra_n_mm": {"delante": 20, "detras": 2}
   },
   "amortiguadores": {
     "tope_mm": {"delante": 20, "detras": 20},
