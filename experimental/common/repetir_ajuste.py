@@ -150,11 +150,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--json", type=Path, default=None)
     ap.add_argument("--max", default="", help="cotas absolutas, p. ej. «lat=16.5» (como --curve-adapt-max)")
     ap.add_argument("--lat-real-max", type=float, default=0.0, help="freno del lateral real del canal lat en m/s² (como --curve-adapt-lat-real-max; 0 = sin freno)")
+    ap.add_argument("--enlazadas", action="store_true", help="como --curve-adapt-linked (necesita los canales lat y brake)")
     a = ap.parse_args(argv)
     channels = [c.strip() for c in a.canales.split(",") if c.strip()]
     out = []
     for p in a.log:
-        cfg = CurveAdaptConfig(lat_real_max=a.lat_real_max or None)
+        cfg = CurveAdaptConfig(lat_real_max=a.lat_real_max or None, linked=a.enlazadas)
         cfg.maxima.update(parse_bases(a.max) if a.max else {})
         res = replay(p, channels, parse_bases(a.bases), a.curvas, a.largo, cfg)
         _print(res)

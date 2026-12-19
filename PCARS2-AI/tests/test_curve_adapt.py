@@ -123,6 +123,42 @@ def test_real_lateral_ceiling_stops_the_lat_channel_as_limit_and_passes_the_turn
     assert _dec(r, 2, "lat") == "sube"  # por debajo de la cota real, sube como siempre
 
 
+SIN_FRENAR = {2: {"pedal": 0.0}}  # C1 → C2 sin frenada en medio
+
+
+def test_linked_curve_symptoms_stop_and_lower_the_lateral_of_the_curve_before():
+    ad = _ad(linked=True, linked_gap_m=100.0)
+    _vuelta(ad, 1)
+    _vuelta(ad, 2, frenada=SIN_FRENAR)
+    r = _vuelta(ad, 3, frenada=SIN_FRENAR, salida={2: {"deriva": 6.0}})
+    assert _dec(r, 1, "lat") == "aviso" and "C2 enlazada: deriva 6.0" in r["curvas"]["1"]["lat"]["motivo"]
+    r = _vuelta(ad, 4, frenada=SIN_FRENAR, lat={2: {"cte": 2.5}})
+    assert _dec(r, 1, "lat") == "baja" and ad.state[1]["lat"].value == pytest.approx(9.5 * 0.94) and ad.state[1]["lat"].last_bad == 9.5
+    assert "C1.lat" in r["bajadas"] and _dec(r, 3, "lat") != "baja"
+
+
+def test_linked_curve_severe_symptom_lowers_the_curve_before_at_once():
+    ad = _ad(linked=True, linked_gap_m=100.0)
+    _vuelta(ad, 1)
+    r = _vuelta(ad, 2, frenada=SIN_FRENAR, salida={2: {"deriva": 8.0}})
+    assert _dec(r, 1, "lat") == "baja" and r["curvas"]["1"]["lat"]["veredicto"] == "grave"
+
+
+@pytest.mark.parametrize("cfg, frenada, salida", [
+    ({}, SIN_FRENAR, {2: {"deriva": 8.0}}),  # apagado por defecto
+    ({"linked": True, "linked_gap_m": 100.0}, {}, {2: {"deriva": 8.0}}),  # se frena entre las dos
+    ({"linked": True}, SIN_FRENAR, {2: {"deriva": 8.0}}),  # a 100 m: demasiado lejos
+    ({"linked": True, "linked_gap_m": 100.0, "linked_under_ms": 1.0}, SIN_FRENAR, {2: {"deriva": 8.0}}),  # va a −0,8 m/s del perfil: en C2 manda su canal lat
+    ({"linked": True, "linked_gap_m": 100.0}, SIN_FRENAR, {2: {"patinazo": 9.0}}),  # el patinazo es del gas de esa curva
+])
+def test_the_curve_before_is_not_blamed_when_not_linked_or_for_wheelspin(cfg, frenada, salida):
+    ad = _ad(**cfg)
+    _vuelta(ad, 1)
+    _vuelta(ad, 2, frenada=frenada, salida=salida)
+    r = _vuelta(ad, 3, frenada=frenada, salida=salida)
+    assert _dec(r, 1, "lat") == "sube"
+
+
 def test_one_bad_lap_is_only_a_warning_and_two_of_the_last_three_go_down_and_freeze():
     ad = _ad(channels=["lat"])
     _vuelta(ad, 1)

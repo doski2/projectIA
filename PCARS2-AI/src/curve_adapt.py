@@ -30,6 +30,12 @@ El patinazo de la salida es **calibrado** (razón traseras / delanteras ÷ razó
 (V124: C9 con 14,6 en el perfil hace 11-12,5 m/s² en el paso por curva). El canal `lat` mide por eso la aceleración lateral real de sus ticks (p90 y máximo, en
 las métricas) y, con `lat_real_max` (opción `--curve-adapt-lat-real-max`; apagado por defecto), no sube una curva cuyo p90 real ya llega a esa cota: decisión
 «limite», con el motivo. Así la cota del perfil (`maxima["lat"]`) se puede subir por encima de 14,6 sin ir a ciegas.
+
+**Curvas enlazadas** (2026-12-19, opción `--curve-adapt-linked`; apagado por defecto): si entre dos curvas no se frena, la velocidad con la que se llega a la
+segunda la fija la primera (C5 → C6: C5 salía limpia y subía hasta 13,5 mientras el coche se salía en C6, donde el perfil no manda). Con `linked`, los síntomas
+comunes de la segunda (|CTE|, deriva, ruedas fuera; no el patinazo) cuentan también como vuelta mala del canal `lat` de la primera, que deja de subir y baja con
+la regla de siempre. Enlazada = a `linked_gap_m` o menos, sin frenada propia en esa vuelta y con el coche al menos `linked_under_ms` por debajo del perfil en la
+segunda (si el perfil manda en ella, su propio canal `lat` ya puede frenarla: C4 no tiene la culpa de un derrape de C5).
 """
 
 from __future__ import annotations
@@ -85,6 +91,9 @@ class CurveAdaptConfig:
     lat_min_ticks: int = 5
     lat_real_max: Optional[float] = None  # m/s²: con el p90 del lateral real en el paso por curva ≥ esto, el canal lat no sube («limite»); None = sin freno
     lat_real_pct: float = 0.9
+    linked: bool = False  # los síntomas de una curva enlazada (sin frenada antes) cuentan también para el canal lat de la curva anterior
+    linked_gap_m: float = 40.0  # distancia máxima entre el final de una curva y el inicio de la siguiente para que sean enlazadas
+    linked_under_ms: float = 0.5  # en la segunda, velocidad siempre al menos esto por debajo del perfil: su canal lat no manda
     # canal exit
     spin_clean_pct: float = 5.0
     spin_bad_pct: float = 6.5
@@ -357,8 +366,10 @@ class CurveAdapter:
         a.off += 1 if n_off >= self.cfg.off_wheels else 0
         a.one_off += 1 if 0 < n_off < self.cfg.off_wheels else 0
         a.grass += 1 if sum(x in GRASS_TERRAIN for x in terrain) >= self.cfg.off_wheels else 0
-        if ch == "lat" and t.lat_accel is not None:
-            a.lat_real.append(abs(float(t.lat_accel)))
+        if ch == "lat":
+            a.over_max = max(a.over_max, t.over_ms)
+            if t.lat_accel is not None:
+                a.lat_real.append(abs(float(t.lat_accel)))
         if ch == "exit":
             a.bound += 1 if t.exit_bound else 0
             if t.gas > self.cfg.gas_min and t.clutch == 0 and not on_kerb:
@@ -391,15 +402,13 @@ class CurveAdapter:
     def _release_over(a: _Acc) -> float:
         return sum(a.over) / len(a.over) if a.over else 0.0
 
-    def judge(self, ch: str, a: _Acc) -> Tuple[str, str]:
-        """(veredicto, motivo): veredicto «sin datos», «grave», «mala», «limpia» o «media»."""
+    def _common_symptoms(self, a: _Acc) -> Tuple[str, List[str]]:
+        """Síntomas comunes a los tres canales: (motivo grave o "", motivos de vuelta mala)."""
         c = self.cfg
-        if a.n < self._min_ticks(ch):
-            return "sin datos", f"{a.n} ticks"
         if a.grass >= c.grass_severe_ticks:
-            return "grave", f"{a.grass} ticks con 2 ruedas en la hierba"
+            return f"{a.grass} ticks con 2 ruedas en la hierba", []
         if a.drift_max > c.drift_severe_deg:
-            return "grave", f"deriva {a.drift_max:.1f}° > {c.drift_severe_deg:g}"
+            return f"deriva {a.drift_max:.1f}° > {c.drift_severe_deg:g}", []
         bad: List[str] = []
         if a.cte_max > c.cte_bad_m:
             bad.append(f"|CTE| {a.cte_max:.2f} > {c.cte_bad_m:g}")
@@ -407,6 +416,39 @@ class CurveAdapter:
             bad.append(f"deriva {a.drift_max:.1f}° > {c.drift_bad_deg:g}")
         if a.off >= c.off_min_ticks:
             bad.append(f"{a.off} ticks con 2 ruedas fuera")
+        return "", bad
+
+    def _linked_verdict(self, i: int) -> Optional[Tuple[str, str]]:
+        """Lo que la curva siguiente, si va enlazada, dice del canal `lat` de la curva `i`: («grave» | «mala», motivo), o None."""
+        c = self.cfg
+        if not c.linked or i + 1 >= len(self.zones):
+            return None
+        nxt = self.zones[i + 1]
+        if nxt.s0 - self.zones[i].s1 > c.linked_gap_m:
+            return None
+        if "brake" not in self.channels or self._acc[(nxt.id, "brake")].n >= c.brake_min_ticks:
+            return None  # se frena entre las dos (o no se sabe): la velocidad de llegada la fija esa frenada
+        if self._acc[(nxt.id, "lat")].over_max > -c.linked_under_ms:
+            return None  # en la segunda manda su propio perfil: se arregla con su canal lat (sin ticks, over_max es -inf y solo cuenta la salida)
+        found: Optional[Tuple[str, str]] = None
+        for ch in ("lat", "exit"):
+            if ch not in self.channels or self._acc[(nxt.id, ch)].n < self._min_ticks(ch):
+                continue
+            severe, bad = self._common_symptoms(self._acc[(nxt.id, ch)])
+            if severe:
+                return "grave", f"C{nxt.id} enlazada: {severe}"
+            if bad and found is None:
+                found = "mala", f"C{nxt.id} enlazada: " + "; ".join(bad)
+        return found
+
+    def judge(self, ch: str, a: _Acc) -> Tuple[str, str]:
+        """(veredicto, motivo): veredicto «sin datos», «grave», «mala», «limpia» o «media»."""
+        c = self.cfg
+        if a.n < self._min_ticks(ch):
+            return "sin datos", f"{a.n} ticks"
+        severe, bad = self._common_symptoms(a)
+        if severe:
+            return "grave", severe
         if ch == "exit" and a.spin_n and a.spin_max > c.spin_bad_pct:
             bad.append(f"patinazo {a.spin_max:.1f} % > {c.spin_bad_pct:g}")
         if ch == "brake" and self._release_over(a) > c.over_bad_ms:
@@ -441,13 +483,16 @@ class CurveAdapter:
         up = cfg.up * (1.0 - (1.0 - cfg.climb_min_factor) * g_lap)
         out: Dict[str, Dict[str, Any]] = {}
         downs: List[str] = []
-        for z in self.zones:
+        for i, z in enumerate(self.zones):
             cands: List[str] = []
             row: Dict[str, Any] = {}
             for ch in self.channels:
                 st = self.state[z.id][ch]
                 a = self._acc[(z.id, ch)]
                 verdict, why = self.judge(ch, a)
+                linked = self._linked_verdict(i) if ch == "lat" and verdict not in ("sin datos", "grave") else None
+                if linked is not None and (linked[0] == "grave" or verdict != "mala"):
+                    verdict, why = linked
                 if verdict != "sin datos":
                     st.history.append("mala" if verdict in ("mala", "grave") else verdict)
                 decision = self._decide(st, verdict, ch)

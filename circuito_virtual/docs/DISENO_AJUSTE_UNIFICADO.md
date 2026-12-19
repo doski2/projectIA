@@ -160,3 +160,13 @@ El valor del canal `lat` es el límite del **perfil** (sobre la curvatura de la 
 - el canal `lat` mide el lateral real de sus ticks (`Tick.lat_accel` = `local_acceleration[0]`) y lo registra en las métricas (`lat_real_p90`, `lat_real_max`);
 - con `--curve-adapt-lat-real-max X` (apagado por defecto) una curva candidata a subir `lat` cuyo p90 real ya llega a X no sube: decisión **«limite»** con el motivo, y el turno pasa a la siguiente magnitud candidata de esa curva;
 - así la cota del perfil (`--curve-adapt-max lat=…`) se puede subir por encima de 14,6: el freno real y los criterios de «mala» (deriva, \|CTE\|, ruedas fuera) marcan el límite físico.
+
+## 7. Añadido tras V129 (2026-12-19, V130): curvas enlazadas
+
+El ajuste culpaba a C6 de salidas que venían de la velocidad con la que se sale de C5. Con `--curve-adapt-linked` (apagado por defecto) los síntomas comunes de una curva cuentan también para el canal `lat` de la anterior, con las reglas de siempre («aviso», «baja», «grave»), si se cumplen las tres condiciones:
+
+- entre el final de una y el inicio de la otra hay `linked_gap_m` (40 m) o menos;
+- en esa vuelta no hubo frenada propia de la segunda (menos de `brake_min_ticks` con el pedal pisado);
+- en la segunda el coche va siempre al menos `linked_under_ms` (0,5 m/s) por debajo del perfil, así que bajar su propio `lat` no la frena.
+
+El patinazo no cuenta: es del gas de esa curva. La segunda sigue aplicando sus propias bajadas. El motivo sale en el log como «C6 enlazada: …».
