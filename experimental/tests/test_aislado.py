@@ -294,6 +294,8 @@ def test_a2_error_exige_teacher_prefijo_a2_y_limites_validados():
     nombre_de_teacher = aislado.a2_error(**{**ok, "experiment": "teacher_100"})
     assert nombre_de_teacher is not None and "a2_" in nombre_de_teacher
     assert aislado.a2_error(**{**ok, "speed_band": 160.0})  # por encima del techo de la 3ª
+    cuarta = {**ok, "max_gear": 4, "cap_limit": aislado.ident_max_cap_kmh(4)}
+    assert aislado.a2_error(**{**cuarta, "speed_band": 175.0}) is None and aislado.a2_error(**{**cuarta, "speed_band": 176.0})  # V140
     assert aislado.a2_error(**{**ok, "lat_accel_limit": 15.0})  # por encima de la cota de D21
     assert aislado.a2_error(**{**ok, "lat_accel_limit": 0.0})
     # lo de antes sigue igual: producción y A1 no piden nada

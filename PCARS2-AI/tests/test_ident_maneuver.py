@@ -282,3 +282,7 @@ def test_speed_ceiling_depends_on_the_automatic_gearbox_max_gear():
     IdentManeuver("acel", straights, 3567.0, cap_kmh=135.0, max_gear=3)
     with pytest.raises(ValueError):
         IdentManeuver("acel", straights, 3567.0, cap_kmh=160.0, max_gear=3)
+    assert max_cap_kmh(4) == 175.0  # V140: el 165 validado en vuelta completa; el siguiente escalón, solo tras rodar a 175
+    IdentManeuver("acel", straights, 3567.0, cap_kmh=175.0, max_gear=4)
+    with pytest.raises(ValueError):
+        IdentManeuver("acel", straights, 3567.0, cap_kmh=176.0, max_gear=4)
