@@ -1,6 +1,6 @@
 # Pendiente de circuito_virtual
 
-Estado al **2026-12-19** (V1-V136; última sesión, la del 2026-12-19). Aquí va **solo lo vigente**: qué toca, los comandos
+Estado al **2026-12-19** (V1-V137; última sesión, la del 2026-12-19). Aquí va **solo lo vigente**: qué toca, los comandos
 y las reglas. Cuando algo se termina, sale de aquí: la decisión y sus cifras van a `DECISIONES.md` y la historia a
 `DIARIO.md`.
 
@@ -19,15 +19,15 @@ y las reglas. Cuando algo se termina, sale de aquí: la decisión y sus cifras v
 | **Receta** | Banda 155, 4.ª marcha, cambio a 7400 rpm, preview 0,5, `k_heading` 1,0, `--curve-adapt --curve-adapt-linked` | Banda 110, lateral base 5, frenada 5, círculos 6 / 7, neumáticos de lluvia, `--curve-adapt` |
 | **Mapa de partida** (`pistas/sugo_gp/mapas_curva/`) | `seco_b155_pv05_t18_medir4.json` (medido en V135) | `nieve_b110_t13.json` |
 | **Condiciones** | Pista 18 °C, ambiente 10 °C, nublado, viento 0 | Pista 13 °C, ambiente 10 °C, `rain` 91-102 |
-| **Siguiente** | «aprender 4» | Banda 110 otra vez |
+| **Siguiente** | Barra trasera a 6 N/mm: «aprender» y «medir» | Banda 110 otra vez |
 
 - **Línea de referencia:** `sugo_optima_a1mu9c12d11.json` (V105), con el pasillo medido por vídeo.
 - **Ajuste por curva** (`curve_adapt.py`, V124): tres canales por curva en valores absolutos, `lat` (límite lateral), `exit`
   (gas de salida) y `brake` (frenada). Las opciones `--lat/exit/brake-adapt*` son alias. Además del mapa limpio escribe
   `<mapa>_ultimo.json` en cada vuelta. Con `--curve-adapt-linked` (V130), lo que pasa en una curva sin frenada previa también
-  frena a la anterior (C5 → C6).
-- **Qué limita el tiempo (V134):** C1-C2 tiene su límite en 15,5 de `lat` (a ese valor se sale en C2); C4 no gana por encima de
-  15,2 y C10 se abre desde 15,8. C7, C8, C9 y C14 llegan limpias a la cota de 16,5. La mayor pérdida que queda (≈ 1,1 s en V125,
+  frena a la anterior (C5 → C6). Con `--curve-adapt-exit-to-lat` (V136-V137), la salida mala que no arregla el gas la paga `lat`.
+- **Qué limita el tiempo (V134, V137):** con este reglaje, subir `lat` ya casi no da tiempo. C1-C2 se sale a 15,5
+  de `lat` (V134) y C2 se abre 2,7 m a 15,96 (V137); C4 no gana por encima de 15,2 y C10 se abre desde 15,8. C7, C8, C9 y C14 llegan limpias a la cota de 16,5. La mayor pérdida que queda (≈ 1,1 s en V125,
   cota superior) es la salida con el gas recortado, que se gana con reglaje y trazada.
 - **Código:** `log_schema` 5. Cada opción del teacher es opt-in y su valor por defecto es el de producción.
 
@@ -39,12 +39,18 @@ algo, se actualiza ese archivo. Anotar pista y ambiente, `git status` limpio y C
 
 ### En seco, por orden
 
-1. **«Aprender 4»:** 14 vueltas desde `seco_b155_pv05_t18_medir4.json`, con `--curve-adapt-exit-to-lat` (V136) como única opción
-   nueva. Se mira que C4 y C10 dejen de subir al abrirse, que conserven su `exit` y que C5 no pague por C4. Vigilar C1-C2.
-2. **«Medir»** con el mapa que salga, frente a la base de 1:42.215 de media (V135).
+1. **Barra trasera de 2 a 6 N/mm, «aprender»:** 14 vueltas desde `seco_b155_pv05_t18_medir4.json`. Antes de lanzar:
+   - cambiar en el garaje **solo** la barra trasera;
+   - poner `"detras": 6` en `barra_n_mm`, y la fecha, en `pistas/sugo_gp/reglaje_vigente.json`, y hacer commit.
+
+   Al cambiar el reglaje, el ajuste aplica el mapa pero olvida los niveles malos: volverá a probar por encima de los límites de
+   C1, C2 y C4. Una barra trasera más dura suele quitar agarre detrás en curva, y las salidas ya van a 5-5,6° de deriva: **usuario
+   delante y Ctrl+C** si el coche se cruza; si se cruza en la vuelta 2 o 3, parar y probar con 4 N/mm. Se mira la deriva y el
+   patinazo de salida (C1, C2, C4, C6) y la temperatura de las traseras. Confirma también la regla nueva de C2 (V137).
+2. **«Medir»** con el mapa que salga, frente a la base de 1:42.215 de media (V135). Si no gana más de 0,1 s, la barra vuelve a 2.
 3. **Umbrales provisionales** del ajuste: fijarlos con lo visto (la deriva ya roza 5,5°) y, si hace falta, pasos más finos
    de `exit` y `brake` cerca del límite.
-4. **Reglaje**, un cambio cada vez con «aprender» + «medir» (ver «Bloque de reglaje»).
+4. **Resto del reglaje**, un cambio cada vez con «aprender» + «medir» (ver «Bloque de reglaje»).
 5. **Canal `steer`** por curva, con C2 primero: [DISENO_STEER_ADAPT.md](DISENO_STEER_ADAPT.md), sin código.
 6. **Datos «oro»** del teacher estable para el BC v2, y otra pista.
 
@@ -66,10 +72,10 @@ llega a 4,1° (V128).
 Los lanza el usuario, con el juego delante y Ctrl+C si el coche oscila o se sale. Una sesión nueva cambia **una** opción y el
 nombre del experimento. Antes de dar por bueno un comando: `experimental/common/validar_comando.py <archivo con el comando>`.
 
-**«aprender 4»** (seco, la próxima sesión):
+**«barra 6»** (seco, la próxima sesión; es «aprender 4» con otro mapa de guardado y otro nombre):
 
 ```text
-C:\Users\doski\projectIA\.venv\Scripts\python.exe C:\Users\doski\projectIA\experimental\common\aislado.py --teacher-only --speed-band 155 --max-gear 4 --upshift-rpm 7400 --lat-accel-limit 9.5 --steer-ff-gain 0.003 --steer-ff-v0-kmh 0 --steer-ff-cap-kmh 100 --steer-preview-s 0.5 --steer-slip-gain 8 --lat-gain-v0-kmh 70 --steer-heading-gain 1.0 --throttle-max 1.0 --brake-decel-straight 11 --brake-overspeed-straight-ms 2.5 --brake-slip-limit 0.25 --brake-slip-hold 0.85 --pedal-technique --brake-profile --brake-circle 10 --exit-circle 18 --profile-peak-min-m 60 --profile-peak-min-kmh 8 --curve-adapt --curve-adapt-linked --curve-adapt-pause-severe --curve-adapt-exit-to-lat --curve-adapt-lat-high-up 0.02 --curve-adapt-load C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\mapas_curva\seco_b155_pv05_t18_medir4.json --curve-adapt-max lat=16.5 --curve-adapt-lat-real-max 15.5 --curve-adapt-save C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\mapas_curva\seco_b155_pv05_t18_aprende4.json --reference C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\sugo_optima_a1mu9c12d11.json --experiment a2_optA1mu9c12_155_g4_up7400_lat95_slip8_v70_ff0_cap100_pv05_kh10_gas1_fr11_perfil_c10_slip_exit18_curva_aprende4_165_real155_paso2_salidalat_dif60_frenos55_comb12_refd11_l14 --laps 14
+C:\Users\doski\projectIA\.venv\Scripts\python.exe C:\Users\doski\projectIA\experimental\common\aislado.py --teacher-only --speed-band 155 --max-gear 4 --upshift-rpm 7400 --lat-accel-limit 9.5 --steer-ff-gain 0.003 --steer-ff-v0-kmh 0 --steer-ff-cap-kmh 100 --steer-preview-s 0.5 --steer-slip-gain 8 --lat-gain-v0-kmh 70 --steer-heading-gain 1.0 --throttle-max 1.0 --brake-decel-straight 11 --brake-overspeed-straight-ms 2.5 --brake-slip-limit 0.25 --brake-slip-hold 0.85 --pedal-technique --brake-profile --brake-circle 10 --exit-circle 18 --profile-peak-min-m 60 --profile-peak-min-kmh 8 --curve-adapt --curve-adapt-linked --curve-adapt-pause-severe --curve-adapt-exit-to-lat --curve-adapt-lat-high-up 0.02 --curve-adapt-load C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\mapas_curva\seco_b155_pv05_t18_medir4.json --curve-adapt-max lat=16.5 --curve-adapt-lat-real-max 15.5 --curve-adapt-save C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\mapas_curva\seco_b155_pv05_t18_barra6.json --reference C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\sugo_optima_a1mu9c12d11.json --experiment a2_optA1mu9c12_155_g4_up7400_lat95_slip8_v70_ff0_cap100_pv05_kh10_gas1_fr11_perfil_c10_slip_exit18_curva_aprende_barra6_165_real155_paso2_salidalat_dif60_frenos55_comb12_refd11_l14 --laps 14
 ```
 
 **«cota»** (seco; hecha en V134, es la plantilla para volver a aprender por encima de 14,6):
@@ -149,6 +155,7 @@ C:\Users\doski\projectIA\.venv\Scripts\python.exe C:\Users\doski\projectIA\circu
 | `--profile-peak-min-m`, `--profile-peak-min-kmh` | 60 y 8 | Aplana los picos cortos de la consigna entre dos curvas (C5-C6, C9) | V79-V85 |
 | `--curve-adapt` con `-load`, `-save`, `-fixed`, `-only` | mapa de partida y de guardado | Ajuste por curva; `-fixed` lo congela para medir y `-only` activa solo algunos canales | V124 |
 | `--curve-adapt-linked` | activada al aprender | Los síntomas de una curva enlazada cuentan también para el lateral de la anterior | V130, V131 |
+| `--curve-adapt-exit-to-lat` | activada al aprender | La salida mala que no arregla el gas la paga el lateral; la heredada de la curva anterior no cuenta, salvo si la curva acaba de subir su `lat` | V136, V137 |
 | `--curve-adapt-max`, `--curve-adapt-lat-real-max` | solo en «cota» | Cota del perfil y freno por el lateral real p90 | V125 |
 
 Reglas de `aislado.py`: sin `--ident`, estas opciones exigen `--teacher-only` y un `--experiment` con prefijo `a2_` (el nombre

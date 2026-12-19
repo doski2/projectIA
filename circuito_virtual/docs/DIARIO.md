@@ -3,6 +3,8 @@
 Lo más reciente arriba. Historia anterior en `experimental/docs/DIARIO.md`. Las «V» son entradas del
 registro de decisiones (`DECISIONES.md`), no versiones del software.
 
+- **2026-12-19 (tarde) — «Aprender 4»: el ajuste toca techo en 1:42.1 (V137).** Trece vueltas seguidas entre 1:42.07 y 1:42.24, sin salidas, pero sin ganar nada claro a la base. La regla nueva funciona en C4 y C5; en C2 culpaba a la curva anterior de un exceso que era suyo, y ya está corregida. Toca pasar al reglaje, empezando por la barra trasera.
+
 - **2026-12-19 (tarde) — El ajuste ya distingue cuándo una salida mala es culpa de la velocidad en la curva (V136, sin juego).** Si bajar el gas no arregla la salida, baja el límite lateral y el gas vuelve a su valor; y una curva no paga el derrape que trae de la anterior. Repetido sobre el log de «cota», C4 y C10 dejan de subir cuando empiezan a abrirse. Toca probarlo con el juego en «aprender 4».
 
 - **2026-12-19 (tarde) — «Medir»: base nueva de 1:42.215, casi un segundo menos (V135).** Con el mapa corregido a mano, siete vueltas seguidas entran en una décima y el coche no se sale ni toca la hierba. Lo ganado está sobre todo en C8 y C9. C4 sigue abriéndose en dos de cada siete vueltas. Toca arreglar el ajuste, que culpa al gas de lo que hace el exceso de velocidad en la curva, antes de volver a aprender.

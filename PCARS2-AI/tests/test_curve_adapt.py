@@ -277,6 +277,30 @@ def test_a_bad_exit_inherited_from_the_linked_curve_before_costs_nothing_unless_
     assert _dec(r, 2, "exit") == "baja"
 
 
+def test_a_curve_that_has_just_climbed_pays_for_its_own_bad_exit_even_if_the_linked_one_before_was_bad_too():
+    sin_freno = {2: {"pedal": 0.0}}
+    ad = _ad(exit_to_lat=True, linked_gap_m=100.0)
+    for lap in range(1, 4):
+        r = _vuelta(ad, lap, frenada=sin_freno)
+    assert _dec(r, 2, "lat") == "sube"  # la vuelta 4 es la primera con más `lat` que en la última salida buena
+    subido = ad.state[2]["lat"].value
+    r = _vuelta(ad, 4, salida={1: MALA, 2: MALA}, frenada=sin_freno)
+    assert r["curvas"]["2"]["exit"]["veredicto"] == "mala" and "heredada" not in r["curvas"]["2"]["exit"]["motivo"]
+    for lap in range(5, 8):
+        _vuelta(ad, lap, salida={1: MALA, 2: MALA}, frenada=sin_freno)
+    assert ad.state[2]["lat"].value < subido and ad.state[2]["exit"].value == 18.0  # el gas no lo arregló: paga `lat` y el gas vuelve
+
+
+def test_once_the_exit_was_good_at_the_new_lateral_a_bad_one_is_inherited_again():
+    sin_freno = {2: {"pedal": 0.0}}
+    ad = _ad(exit_to_lat=True, linked_gap_m=100.0, maxima={"lat": 9.6, "exit": 18.0, "brake": 11.0})
+    for lap in range(1, 6):
+        _vuelta(ad, lap, frenada=sin_freno)
+    assert ad.state[2]["lat"].value == 9.6
+    r = _vuelta(ad, 6, salida={1: MALA, 2: MALA}, frenada=sin_freno)
+    assert "heredada" in r["curvas"]["2"]["exit"]["motivo"]
+
+
 def test_at_its_lowest_the_lateral_cannot_pay_and_the_gas_goes_on_going_down():
     ad = _hasta_bajar_exit(exit_to_lat=True, minima={"lat": 9.5, "exit": 12.6, "brake": 6.6})
     for lap in range(4, 8):

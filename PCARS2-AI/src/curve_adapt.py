@@ -49,7 +49,7 @@ zona de salida y se apuntaba a `exit`, que bajaba sin que cambiara nada mientras
 - la primera bajada sigue siendo de `exit`; si después la salida sigue mala, la vuelta cuenta como mala de `lat` y `exit` espera (decisión «a lat»). Cuando `lat` baja,
   `exit` vuelve al valor de antes de su bajada, que no sirvió (salvo si la salida fue «grave» o el patinazo ya la pedía por sí solo). El caso se cierra con `clean_needed` salidas seguidas sin síntomas;
 - si la curva anterior va enlazada (a `linked_gap_m` o menos y sin frenada en medio) y su salida también fue mala en esa vuelta, la de ésta es heredada: no baja su gas ni
-  su lateral (C4 → C5), salvo si es «grave».
+  su lateral (C4 → C5), salvo si es «grave» o si esta curva rodó con más `lat` que en su última salida sin síntomas: entonces el exceso es suyo (C1 → C2, V137).
 """
 
 from __future__ import annotations
@@ -294,6 +294,7 @@ class CurveAdapter:
             z.id: {ch: _State(self._clip(ch, self.bases[ch])) for ch in self.channels} for z in self.zones}
         self._turn: Dict[int, int] = {z.id: 0 for z in self.zones}
         self._exit_case: Dict[int, _ExitCase] = {}
+        self._exit_ok_lat: Dict[int, float] = {}  # `lat` con el que rodó cada curva en su última salida sin síntomas
         self._spin_bad: Dict[int, Deque[bool]] = {z.id: deque(maxlen=self.cfg.bad_window) for z in self.zones}  # patinazo malo en las últimas salidas evaluadas
         self.free = FreeRatio(self.cfg)
         self._lap: Optional[int] = None
@@ -499,9 +500,14 @@ class CurveAdapter:
         return ("grave", severe) if severe else ("mala", "; ".join(bad)) if bad else ("", "")
 
     def _exit_inherited(self, i: int) -> bool:
-        """La salida mala de la curva `i` viene de la anterior: enlazada, sin frenada en medio y con su salida también mala en esta vuelta."""
+        """La salida mala de la curva `i` viene de la anterior: enlazada, sin frenada en medio y con su salida también mala en esta vuelta.
+
+        No vale si esta curva ha subido su `lat` desde su última salida sin síntomas: lo que ha cambiado es ella (V137: C2, de 15,65 a 15,96, la pagaba C1)."""
         c = self.cfg
         if i == 0 or "brake" not in self.channels or self.zones[i].s0 - self.zones[i - 1].s1 > c.linked_gap_m:
+            return False
+        ok_lat = self._exit_ok_lat.get(self.zones[i].id)
+        if ok_lat is not None and self.state[self.zones[i].id]["lat"].value > ok_lat + 1e-9:
             return False
         return self._acc[(self.zones[i].id, "brake")].n < c.brake_min_ticks and bool(self._exit_symptoms(i - 1)[0])
 
@@ -559,6 +565,8 @@ class CurveAdapter:
             to_lat = cfg.exit_to_lat and self._exit_to_lat_applies(z)
             out_bad, out_why = self._exit_symptoms(i) if to_lat else ("", "")
             inherited = out_bad == "mala" and self._exit_inherited(i)
+            if to_lat and not out_bad and self._acc[(z.id, "exit")].n >= self._min_ticks("exit"):
+                self._exit_ok_lat[z.id] = self.state[z.id]["lat"].value  # el valor con el que se ha rodado: las subidas se deciden más abajo
             if inherited:
                 out_bad = ""
             case = self._exit_case.get(z.id) if to_lat and self.state[z.id]["lat"].value > cfg.minima["lat"] + 1e-9 else None  # en su mínimo no puede pagar
