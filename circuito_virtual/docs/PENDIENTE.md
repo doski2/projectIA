@@ -243,9 +243,11 @@ Cerrado: la barra trasera se queda en 2 (V145), la caja del garaje se queda (V11
 - **Gas parcial en el vértice** (≈ 0,4 s, cota superior): técnica de pedales del teacher, candidata a una A/B propia (V125).
 - **Tabla de frenada del solver** (V55, V86): la de `parametros_a1.json` (11,87-13,05 m/s²) y las medias de V55 (10,3-12,0) no
   coinciden. Vale +0,2 a +0,3 s en la previsión. No urge; al cambiarla hay que regenerar la línea y probarla en su sesión.
-- **Copia de seguridad en `Z:` muy lenta** (2026-12-20): ≈ 4 MB/s al leer y al escribir, con la red del PC a 1 Gbps (lo normal serían
-  unos 100). Sin causa conocida. Por mirar: cable, puerto y velocidad de red del equipo que tiene el disco, si va por wifi o
-  USB 2.0, y la velocidad de ese disco copiando en local. Con los logs comprimidos se tardaría mucho menos.
+- **Copia de seguridad en `Z:` muy lenta** (2026-12-20): ≈ 4 MB/s al leer y al escribir, igual con un archivo que con cuatro a la vez.
+  El disco (mecánico, NTFS) está en el USB de un router TP-Link. **Descartado:** la red del PC (1 Gbps, < 1 ms, sin errores ni
+  reenvíos) y SMB1. **El atasco está en el router, su USB o el disco:** ≈ 130 escrituras en cola y 2,2 s en cada una. Por mirar:
+  si el USB está en modo 2.0 (opción del router), otro puerto o cable, y la velocidad del disco enchufado directamente al PC. Si
+  ahí va a 80 MB/s o más, el límite es el router y la copia grande se hace por USB al PC. Comprimir los logs también ayuda.
 - **Pequeños:** el resumen marca «revisar» las vueltas buenas con la banda en 185, porque pide 0,85 × banda en recta (V144); por qué el interior de las delanteras va más caliente; zona muerta del contravolante a 2°; pico de deriva de C3
   (razón RL/RR); añadir la línea óptima a `informe_mapa.py`; regenerar `informe_lineas_teacher.py` tras cada sesión.
 - **Más técnica** (`TECNICA_CONDUCCION.md` §5): F10 gas con espera en curvas cerradas, F11 clasificar curvas, F12 eses, F13
