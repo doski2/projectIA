@@ -1,6 +1,6 @@
 # Pendiente de circuito_virtual
 
-Estado al **2026-12-19** (V1-V135; última sesión, la del 2026-12-19). Aquí va **solo lo vigente**: qué toca, los comandos
+Estado al **2026-12-19** (V1-V136; última sesión, la del 2026-12-19). Aquí va **solo lo vigente**: qué toca, los comandos
 y las reglas. Cuando algo se termina, sale de aquí: la decisión y sus cifras van a `DECISIONES.md` y la historia a
 `DIARIO.md`.
 
@@ -19,7 +19,7 @@ y las reglas. Cuando algo se termina, sale de aquí: la decisión y sus cifras v
 | **Receta** | Banda 155, 4.ª marcha, cambio a 7400 rpm, preview 0,5, `k_heading` 1,0, `--curve-adapt --curve-adapt-linked` | Banda 110, lateral base 5, frenada 5, círculos 6 / 7, neumáticos de lluvia, `--curve-adapt` |
 | **Mapa de partida** (`pistas/sugo_gp/mapas_curva/`) | `seco_b155_pv05_t18_medir4.json` (medido en V135) | `nieve_b110_t13.json` |
 | **Condiciones** | Pista 18 °C, ambiente 10 °C, nublado, viento 0 | Pista 13 °C, ambiente 10 °C, `rain` 91-102 |
-| **Siguiente** | Atribución `lat`/`exit` (código, sin juego) | Banda 110 otra vez |
+| **Siguiente** | «aprender 4» | Banda 110 otra vez |
 
 - **Línea de referencia:** `sugo_optima_a1mu9c12d11.json` (V105), con el pasillo medido por vídeo.
 - **Ajuste por curva** (`curve_adapt.py`, V124): tres canales por curva en valores absolutos, `lat` (límite lateral), `exit`
@@ -39,10 +39,9 @@ algo, se actualiza ese archivo. Anotar pista y ambiente, `git status` limpio y C
 
 ### En seco, por orden
 
-1. **Atribución de la salida (código, sin juego):** si la salida de una curva sigue mal después de bajar `exit`, que baje `lat`
-   (C4 y C10, V134). Comprobarlo con `repetir_ajuste.py` antes de volver a aprender.
-2. **«Aprender» con la atribución arreglada y «medir»**, desde `seco_b155_pv05_t18_medir4.json`, frente a la base de 1:42.215
-   de media (V135). Los comandos se preparan con el punto 1 hecho.
+1. **«Aprender 4»:** 14 vueltas desde `seco_b155_pv05_t18_medir4.json`, con `--curve-adapt-exit-to-lat` (V136) como única opción
+   nueva. Se mira que C4 y C10 dejen de subir al abrirse, que conserven su `exit` y que C5 no pague por C4. Vigilar C1-C2.
+2. **«Medir»** con el mapa que salga, frente a la base de 1:42.215 de media (V135).
 3. **Umbrales provisionales** del ajuste: fijarlos con lo visto (la deriva ya roza 5,5°) y, si hace falta, pasos más finos
    de `exit` y `brake` cerca del límite.
 4. **Reglaje**, un cambio cada vez con «aprender» + «medir» (ver «Bloque de reglaje»).
@@ -66,6 +65,12 @@ llega a 4,1° (V128).
 
 Los lanza el usuario, con el juego delante y Ctrl+C si el coche oscila o se sale. Una sesión nueva cambia **una** opción y el
 nombre del experimento. Antes de dar por bueno un comando: `experimental/common/validar_comando.py <archivo con el comando>`.
+
+**«aprender 4»** (seco, la próxima sesión):
+
+```text
+C:\Users\doski\projectIA\.venv\Scripts\python.exe C:\Users\doski\projectIA\experimental\common\aislado.py --teacher-only --speed-band 155 --max-gear 4 --upshift-rpm 7400 --lat-accel-limit 9.5 --steer-ff-gain 0.003 --steer-ff-v0-kmh 0 --steer-ff-cap-kmh 100 --steer-preview-s 0.5 --steer-slip-gain 8 --lat-gain-v0-kmh 70 --steer-heading-gain 1.0 --throttle-max 1.0 --brake-decel-straight 11 --brake-overspeed-straight-ms 2.5 --brake-slip-limit 0.25 --brake-slip-hold 0.85 --pedal-technique --brake-profile --brake-circle 10 --exit-circle 18 --profile-peak-min-m 60 --profile-peak-min-kmh 8 --curve-adapt --curve-adapt-linked --curve-adapt-pause-severe --curve-adapt-exit-to-lat --curve-adapt-lat-high-up 0.02 --curve-adapt-load C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\mapas_curva\seco_b155_pv05_t18_medir4.json --curve-adapt-max lat=16.5 --curve-adapt-lat-real-max 15.5 --curve-adapt-save C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\mapas_curva\seco_b155_pv05_t18_aprende4.json --reference C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\sugo_optima_a1mu9c12d11.json --experiment a2_optA1mu9c12_155_g4_up7400_lat95_slip8_v70_ff0_cap100_pv05_kh10_gas1_fr11_perfil_c10_slip_exit18_curva_aprende4_165_real155_paso2_salidalat_dif60_frenos55_comb12_refd11_l14 --laps 14
+```
 
 **«cota»** (seco; hecha en V134, es la plantilla para volver a aprender por encima de 14,6):
 

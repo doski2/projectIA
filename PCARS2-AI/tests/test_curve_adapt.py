@@ -190,6 +190,100 @@ def test_nothing_climbs_after_a_lap_with_a_severe_symptom_and_the_turn_is_kept()
     assert _dec(_vuelta(sin, 3, salida={3: {"deriva": 8.0}}), 1, "lat") == "sube"  # apagado por defecto
 
 
+MALA = {"cte": 2.6}
+
+
+def _hasta_bajar_exit(**cfg) -> CurveAdapter:
+    """Vueltas 2 y 3 con la salida de C1 mala: en la 3 baja `exit` (18 → 16,92)."""
+    ad = _ad(**cfg)
+    _vuelta(ad, 1)
+    _vuelta(ad, 2, salida={1: MALA})
+    r = _vuelta(ad, 3, salida={1: MALA})
+    assert _dec(r, 1, "exit") == "baja" and ad.state[1]["exit"].value == pytest.approx(18.0 * 0.94)
+    return ad
+
+
+def test_a_bad_exit_stops_the_lateral_from_climbing_only_with_the_option():
+    assert _hasta_bajar_exit().state[1]["lat"].value == pytest.approx(9.5 * 1.04)  # V134: subía con la salida ya mala
+    assert _hasta_bajar_exit(exit_to_lat=True).state[1]["lat"].value == 9.5
+
+
+def test_an_exit_still_bad_after_lowering_the_gas_lowers_the_lateral_and_gives_the_gas_back():
+    ad = _hasta_bajar_exit(exit_to_lat=True)
+    r = _vuelta(ad, 4, salida={1: MALA})
+    assert (_dec(r, 1, "lat"), _dec(r, 1, "exit")) == ("aviso", "a lat") and "aún con `exit` bajado" in r["curvas"]["1"]["lat"]["motivo"]
+    r = _vuelta(ad, 5, salida={1: MALA})
+    assert (_dec(r, 1, "lat"), _dec(r, 1, "exit")) == ("baja", "vuelve")
+    assert ad.state[1]["lat"].value == pytest.approx(9.5 * 0.94) and ad.state[1]["lat"].last_bad == 9.5
+    assert ad.state[1]["exit"].value == 18.0 and ad.state[1]["exit"].last_bad is None
+    _vuelta(ad, 6, salida={1: MALA})  # sigue mala: vuelve a pagar `lat`, no el gas
+    _vuelta(ad, 7, salida={1: MALA})
+    assert ad.state[1]["lat"].value == pytest.approx(9.5 * 0.94 ** 2) and ad.state[1]["exit"].value == 18.0
+
+
+def test_when_lowering_the_gas_works_the_case_closes_and_the_next_one_is_for_the_gas_again():
+    ad = _hasta_bajar_exit(exit_to_lat=True)
+    _vuelta(ad, 4)
+    _vuelta(ad, 5)
+    assert not ad._exit_case and ad.state[1]["exit"].value == pytest.approx(18.0 * 0.94)
+    _vuelta(ad, 6, salida={1: MALA})
+    r = _vuelta(ad, 7, salida={1: MALA})
+    assert _dec(r, 1, "exit") == "baja" and _dec(r, 1, "lat") not in ("baja", "aviso")
+
+
+def test_wheelspin_is_always_for_the_gas():
+    ad = _ad(exit_to_lat=True)
+    _vuelta(ad, 1)
+    for lap in range(2, 8):
+        _vuelta(ad, lap, salida={1: {"patinazo": 8.0}})
+    assert ad.state[1]["exit"].value < 18.0 * 0.94 and ad.state[1]["lat"].value >= 9.5 and not ad._exit_case
+
+
+def test_a_severe_exit_after_lowering_the_gas_lowers_both_and_gives_nothing_back():
+    ad = _hasta_bajar_exit(exit_to_lat=True)
+    r = _vuelta(ad, 4, salida={1: {"deriva": 8.0}})
+    assert (_dec(r, 1, "lat"), _dec(r, 1, "exit")) == ("baja", "baja")
+    _vuelta(ad, 5, salida={1: MALA})
+    _vuelta(ad, 6, salida={1: MALA})
+    assert ad.state[1]["exit"].value == pytest.approx(18.0 * 0.94 ** 2)
+
+
+@pytest.mark.parametrize("sintomas", [{"cte": 2.6, "patinazo": 8.0}, {"deriva": 8.0}])
+def test_the_gas_is_not_given_back_when_the_wheelspin_asked_for_it_too_or_the_exit_was_severe(sintomas):
+    ad = _ad(exit_to_lat=True)
+    _vuelta(ad, 1)
+    _vuelta(ad, 2, salida={1: sintomas})
+    _vuelta(ad, 3, salida={1: sintomas})
+    bajado = ad.state[1]["exit"].value
+    assert bajado < 18.0
+    for lap in range(4, 8):
+        _vuelta(ad, lap, salida={1: MALA})
+    assert ad.state[1]["lat"].value < 9.5 and ad.state[1]["exit"].value == bajado
+
+
+def test_a_bad_exit_inherited_from_the_linked_curve_before_costs_nothing_unless_severe():
+    sin_freno = {2: {"pedal": 0.0}}
+    ad = _ad(exit_to_lat=True, linked_gap_m=100.0)
+    _vuelta(ad, 1)
+    for lap in range(2, 6):
+        r = _vuelta(ad, lap, salida={1: MALA, 2: MALA}, frenada=sin_freno)
+        assert r["curvas"]["2"]["exit"]["veredicto"] == "media" and "heredada" in r["curvas"]["2"]["exit"]["motivo"]
+    assert ad.state[2]["exit"].value == 18.0 and ad.state[2]["lat"].value >= 9.5 and ad.state[1]["lat"].value < 9.5
+    con_freno = _ad(exit_to_lat=True, linked_gap_m=100.0)
+    _vuelta(con_freno, 1)
+    _vuelta(con_freno, 2, salida={1: MALA, 2: MALA})
+    assert _dec(_vuelta(con_freno, 3, salida={1: MALA, 2: MALA}), 2, "exit") == "baja"
+    r = _vuelta(ad, 6, salida={1: MALA, 2: {"deriva": 8.0}}, frenada=sin_freno)
+    assert _dec(r, 2, "exit") == "baja"
+
+
+def test_at_its_lowest_the_lateral_cannot_pay_and_the_gas_goes_on_going_down():
+    ad = _hasta_bajar_exit(exit_to_lat=True, minima={"lat": 9.5, "exit": 12.6, "brake": 6.6})
+    for lap in range(4, 8):
+        _vuelta(ad, lap, salida={1: MALA})
+    assert ad.state[1]["exit"].value < 18.0 * 0.94 and ad.state[1]["lat"].value == 9.5
+
+
 def test_lat_climbs_with_the_short_step_from_the_old_ceiling_and_does_not_jump_over_it():
     ad = _ad(channels=["lat"], lat_high_up=0.02, maxima={"lat": 16.5, "exit": 23.4, "brake": 13.2})
     ad.state[1]["lat"].value, ad.state[2]["lat"].value = 14.6, 14.4

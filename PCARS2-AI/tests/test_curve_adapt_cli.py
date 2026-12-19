@@ -86,6 +86,7 @@ def test_real_lateral_ceiling_option_and_the_lateral_goes_into_the_tick(tmp_path
 @pytest.mark.parametrize("argv, msg", [
     (("--curve-adapt", "--curve-adapt-only", "exit", "--pedal-technique", "--curve-adapt-lat-real-max", "15"), "necesita el canal lat"),
     (("--curve-adapt", "--curve-adapt-only", "lat", "--curve-adapt-linked"), "necesita los canales lat y brake"),
+    (("--curve-adapt", "--curve-adapt-only", "lat", "--curve-adapt-exit-to-lat"), "necesita los canales lat, exit y brake"),
     (("--curve-adapt", "--curve-adapt-only", "lat", "--curve-adapt-lat-high-up", "0.1"), "paso entre 0 y 0.04"),
     (("--curve-adapt", "--lat-adapt"), "no se mezcla"),
     (("--curve-adapt", "--curve-adapt-only", "gas"), "desconocidos"),

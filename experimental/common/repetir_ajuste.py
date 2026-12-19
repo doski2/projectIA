@@ -29,7 +29,7 @@ from curve_adapt import CHANNELS, CurveAdaptConfig, CurveAdapter, Tick  # noqa: 
 
 ENTRY_REASONS = {"brake_overspeed", "lift_lock"}
 OLD_EVENT = {"lat": "lat_adapt", "exit": "exit_adapt", "brake": "brake_adapt"}
-CHANGES = {"sube", "baja", "aviso", "limite", "tope", "pausa"}
+CHANGES = {"sube", "baja", "aviso", "limite", "tope", "pausa", "a lat", "vuelve"}
 
 
 def parse_bases(text: str) -> Dict[str, float]:
@@ -125,7 +125,7 @@ def _print(res: Dict[str, Any]) -> None:
         for c, row in lap["curvas"].items():
             for ch, cell in row.items():
                 if cell["decision"] in CHANGES:
-                    why = f" ({cell['motivo']})" if cell["motivo"] and cell["decision"] in ("baja", "aviso") else ""
+                    why = f" ({cell['motivo']})" if cell["motivo"] and cell["decision"] in ("baja", "aviso", "a lat") else ""
                     now.append(f"C{c}.{ch} {cell['decision']}{why}")
         before = []
         for ch in res["canales"]:
@@ -153,11 +153,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--enlazadas", action="store_true", help="como --curve-adapt-linked (necesita los canales lat y brake)")
     ap.add_argument("--pausa-grave", action="store_true", help="como --curve-adapt-pause-severe")
     ap.add_argument("--paso-lat-alto", type=float, default=0.0, help="como --curve-adapt-lat-high-up (0 = el de siempre)")
+    ap.add_argument("--salida-a-lat", action="store_true", help="como --curve-adapt-exit-to-lat (necesita los canales lat, exit y brake)")
     a = ap.parse_args(argv)
     channels = [c.strip() for c in a.canales.split(",") if c.strip()]
     out = []
     for p in a.log:
-        cfg = CurveAdaptConfig(lat_real_max=a.lat_real_max or None, linked=a.enlazadas, pause_severe=a.pausa_grave, lat_high_up=a.paso_lat_alto or None)
+        cfg = CurveAdaptConfig(lat_real_max=a.lat_real_max or None, linked=a.enlazadas, pause_severe=a.pausa_grave, lat_high_up=a.paso_lat_alto or None,
+                               exit_to_lat=a.salida_a_lat)
         cfg.maxima.update(parse_bases(a.max) if a.max else {})
         res = replay(p, channels, parse_bases(a.bases), a.curvas, a.largo, cfg)
         _print(res)

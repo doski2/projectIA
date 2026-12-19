@@ -41,6 +41,15 @@ También es culpa de la primera, se frene o no y mande quien mande, si el coche 
 
 **Cerca del límite** (2026-12-19, apagados por defecto): con `pause_severe` (`--curve-adapt-pause-severe`) ninguna magnitud sube al cerrar una vuelta con algún
 veredicto «grave» (decisión «pausa»); con `lat_high_up` (`--curve-adapt-lat-high-up`) el canal `lat` sube con ese paso a partir de `lat_high_from`.
+
+**La salida mala que no es del gas** (2026-12-19, V136, opción `--curve-adapt-exit-to-lat`; apagado por defecto): en V134, el exceso de `lat` de C4 y C10 se veía en la
+zona de salida y se apuntaba a `exit`, que bajaba sin que cambiara nada mientras `lat` seguía subiendo. Con `exit_to_lat`, y solo para los síntomas comunes
+(|CTE|, deriva, ruedas fuera; el patinazo sigue siendo del gas):
+- una salida mala impide subir `lat` en esa curva;
+- la primera bajada sigue siendo de `exit`; si después la salida sigue mala, la vuelta cuenta como mala de `lat` y `exit` espera (decisión «a lat»). Cuando `lat` baja,
+  `exit` vuelve al valor de antes de su bajada, que no sirvió (salvo si la salida fue «grave» o el patinazo ya la pedía por sí solo). El caso se cierra con `clean_needed` salidas seguidas sin síntomas;
+- si la curva anterior va enlazada (a `linked_gap_m` o menos y sin frenada en medio) y su salida también fue mala en esa vuelta, la de ésta es heredada: no baja su gas ni
+  su lateral (C4 → C5), salvo si es «grave».
 """
 
 from __future__ import annotations
@@ -103,6 +112,7 @@ class CurveAdaptConfig:
     pause_severe: bool = False  # tras una vuelta con algún veredicto «grave» no sube nada
     lat_high_up: Optional[float] = None  # paso del canal lat desde `lat_high_from` (None = el de siempre, `up`)
     lat_high_from: float = 14.6  # m/s²: la cota de siempre; por encima, el terreno es nuevo
+    exit_to_lat: bool = False  # si la salida sigue mala después de bajar `exit`, la culpa es de `lat`
     # canal exit
     spin_clean_pct: float = 5.0
     spin_bad_pct: float = 6.5
@@ -211,6 +221,17 @@ class _State:
         self.decision = "igual"
 
 
+class _ExitCase:
+    """Una curva cuyo `exit` bajó por síntomas comunes: qué valor tenía antes y si la culpa ya pasó a `lat`."""
+
+    __slots__ = ("value", "last_bad", "good")
+
+    def __init__(self, st: _State, give_back: bool = True) -> None:
+        self.value: Optional[float] = st.value if give_back else None  # None cuando ya se ha devuelto (o no se debe devolver)
+        self.last_bad = st.last_bad
+        self.good = 0  # salidas seguidas sin síntomas
+
+
 class FreeRatio:
     """Razón traseras / delanteras rodando libre, medida en línea (embrague suelto, poco gas, recto, sin cambio de marcha reciente)."""
 
@@ -272,6 +293,8 @@ class CurveAdapter:
         self.state: Dict[int, Dict[str, _State]] = {
             z.id: {ch: _State(self._clip(ch, self.bases[ch])) for ch in self.channels} for z in self.zones}
         self._turn: Dict[int, int] = {z.id: 0 for z in self.zones}
+        self._exit_case: Dict[int, _ExitCase] = {}
+        self._spin_bad: Dict[int, Deque[bool]] = {z.id: deque(maxlen=self.cfg.bad_window) for z in self.zones}  # patinazo malo en las últimas salidas evaluadas
         self.free = FreeRatio(self.cfg)
         self._lap: Optional[int] = None
         self._acc: Dict[Tuple[int, str], _Acc] = {}
@@ -467,20 +490,40 @@ class CurveAdapter:
         # si en la segunda manda su propio perfil, se arregla con su canal lat (sin ticks, over_max es -inf y solo cuenta la salida)
         return self._acc[(nxt.id, "lat")].over_max <= -c.linked_under_ms
 
-    def judge(self, ch: str, a: _Acc) -> Tuple[str, str]:
-        """(veredicto, motivo): veredicto «sin datos», «grave», «mala», «limpia» o «media»."""
+    def _exit_symptoms(self, i: int) -> Tuple[str, str]:
+        """Síntomas comunes en la salida de la curva `i`: («grave» | «mala», motivo), o ("", "") si no los hay."""
+        a = self._acc[(self.zones[i].id, "exit")]
+        if a.n < self._min_ticks("exit"):
+            return "", ""
+        severe, bad = self._common_symptoms(a)
+        return ("grave", severe) if severe else ("mala", "; ".join(bad)) if bad else ("", "")
+
+    def _exit_inherited(self, i: int) -> bool:
+        """La salida mala de la curva `i` viene de la anterior: enlazada, sin frenada en medio y con su salida también mala en esta vuelta."""
+        c = self.cfg
+        if i == 0 or "brake" not in self.channels or self.zones[i].s0 - self.zones[i - 1].s1 > c.linked_gap_m:
+            return False
+        return self._acc[(self.zones[i].id, "brake")].n < c.brake_min_ticks and bool(self._exit_symptoms(i - 1)[0])
+
+    def judge(self, ch: str, a: _Acc, inherited: bool = False) -> Tuple[str, str]:
+        """(veredicto, motivo): veredicto «sin datos», «grave», «mala», «limpia» o «media». Con `inherited`, los síntomas comunes no graves la dejan en «media»."""
         c = self.cfg
         if a.n < self._min_ticks(ch):
             return "sin datos", f"{a.n} ticks"
         severe, bad = self._common_symptoms(a)
         if severe:
             return "grave", severe
+        from_before = "heredada de la curva anterior: " + "; ".join(bad) if inherited and bad else ""
+        if from_before:
+            bad = []
         if ch == "exit" and a.spin_n and a.spin_max > c.spin_bad_pct:
             bad.append(f"patinazo {a.spin_max:.1f} % > {c.spin_bad_pct:g}")
         if ch == "brake" and self._release_over(a) > c.over_bad_ms:
             bad.append(f"suelta a {self._release_over(a):+.2f} m/s > {c.over_bad_ms:g}")
         if bad:
             return "mala", "; ".join(bad)
+        if from_before:
+            return "media", from_before
         clean = a.cte_max <= c.cte_clean_m and a.drift_max <= c.drift_clean_deg and a.off < c.off_min_ticks
         why = "" if clean else f"|CTE| {a.cte_max:.2f}, deriva {a.drift_max:.1f}°"
         if clean and ch == "exit":
@@ -513,22 +556,45 @@ class CurveAdapter:
         for i, z in enumerate(self.zones):
             cands: List[str] = []
             row: Dict[str, Any] = {}
+            to_lat = cfg.exit_to_lat and self._exit_to_lat_applies(z)
+            out_bad, out_why = self._exit_symptoms(i) if to_lat else ("", "")
+            inherited = out_bad == "mala" and self._exit_inherited(i)
+            if inherited:
+                out_bad = ""
+            case = self._exit_case.get(z.id) if to_lat and self.state[z.id]["lat"].value > cfg.minima["lat"] + 1e-9 else None  # en su mínimo no puede pagar
             for ch in self.channels:
                 st = self.state[z.id][ch]
                 a = self._acc[(z.id, ch)]
-                verdict, why = self.judge(ch, a)
+                verdict, why = self.judge(ch, a, inherited and ch == "exit")
                 linked = self._linked_verdict(i) if ch == "lat" and verdict not in ("sin datos", "grave") else None
                 if linked is not None and self._WORSE[linked[0]] > self._WORSE[verdict]:
                     verdict, why = linked
-                if verdict != "sin datos":
-                    st.history.append("mala" if verdict in ("mala", "grave") else verdict)
-                decision = self._decide(st, verdict, ch)
+                if ch == "lat" and out_bad:
+                    blame = out_bad if case is not None else "media"  # sin bajada previa de `exit`, solo impide subir
+                    if self._WORSE[blame] > self._WORSE[verdict]:
+                        verdict, why = blame, ("salida mala aún con `exit` bajado: " if case is not None else "salida mala: ") + out_why
+                if ch == "exit" and case is not None and out_bad == "mala":
+                    decision = "a lat"  # el gas ya bajó y no sirvió: paga `lat`; no baja más ni gasta su historia
+                    st.frozen = max(0, st.frozen - 1)
+                else:
+                    if verdict != "sin datos":
+                        st.history.append("mala" if verdict in ("mala", "grave") else verdict)
+                    before = None
+                    if ch == "exit" and verdict != "sin datos":
+                        self._spin_bad[z.id].append(bool(a.spin_n) and a.spin_max > cfg.spin_bad_pct)
+                        # la bajada también era del gas (patinazo malo en 2 de 3) o la salida fue grave: no se devolverá
+                        before = _ExitCase(st, give_back=out_bad != "grave" and sum(self._spin_bad[z.id]) < cfg.bad_needed)
+                    decision = self._decide(st, verdict, ch)
+                    if to_lat and before is not None and out_bad and decision == "baja" and z.id not in self._exit_case:
+                        self._exit_case[z.id] = before
                 if decision == "candidata":
                     cands.append(ch)
                 if decision == "baja":
                     downs.append(f"C{z.id}.{ch}")
                 st.decision = decision
                 row[ch] = {"valor": round(st.value, 3), "decision": decision, "veredicto": verdict, "motivo": why, "metricas": self._metrics(ch, a)}
+            if case is not None:
+                self._follow_exit_case(z, case, row, out_bad)
             block = self._lat_real_block(self._acc[(z.id, "lat")]) if "lat" in cands else None
             if block is not None:  # límite físico medido: el coche ya hace ese lateral; no sube y no gasta el turno de las otras magnitudes
                 cands.remove("lat")
@@ -552,6 +618,28 @@ class CurveAdapter:
         self._down_by_lap.append(downs)
         return {"lap": closed, "curvas": out, "bajadas": downs, "razon_libre": round(self.free.value, 4), "razon_libre_n": self.free.n,
                 "tyre_c": None if tyre is None else round(tyre, 1), "cond_factor": None if self.prior is None and not self._prior_v1 else round(g_lap, 2)}
+
+    def _exit_to_lat_applies(self, z: Zone) -> bool:
+        """Los dos canales de esta curva aprenden y `lat` tiene datos en la vuelta."""
+        cfg = self.cfg
+        return (cfg.learn and {"lat", "exit"} <= set(self.channels) and not {"lat", "exit"} & set(cfg.fixed)
+                and self._acc[(z.id, "lat")].n >= cfg.lat_min_ticks)
+
+    def _follow_exit_case(self, z: Zone, case: _ExitCase, row: Dict[str, Any], out_bad: str) -> None:
+        """Tras decidir la vuelta: si `lat` ha bajado, `exit` recupera su valor; con `clean_needed` salidas seguidas sin síntomas, el caso se cierra."""
+        st = self.state[z.id]["exit"]
+        if out_bad == "grave":
+            case.value = None  # con una salida grave no se devuelve nada: se quedan bajados los dos
+        elif out_bad and row["lat"]["decision"] == "baja" and case.value is not None:
+            st.value, st.last_bad = max(st.value, case.value), case.last_bad
+            case.value = None
+            st.history.clear()
+            st.decision = "vuelve"
+            row["exit"].update({"valor": round(st.value, 3), "decision": "vuelve"})
+        if row["exit"]["veredicto"] != "sin datos":
+            case.good = 0 if out_bad else case.good + 1
+        if case.good >= self.cfg.clean_needed:
+            del self._exit_case[z.id]
 
     def _decide(self, st: _State, verdict: str, ch: str) -> str:
         """Bajada, congelada o candidata a subir (la subida la reparte el turno)."""
