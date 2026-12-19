@@ -288,7 +288,7 @@ def _imprimir_resumen(carpeta: Path, vueltas: Dict[int, List[Dict[str, Any]]]) -
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     ap.add_argument("--log", type=Path, help="nuestro log: busca la sesión de la app que le corresponde (si no, la última)")
     ap.add_argument("--raiz", type=Path, default=RAIZ_POR_DEFECTO, help="carpeta «Recent» de Second Monitor")
     ap.add_argument("--desde", type=float, help="distancia de vuelta inicial (m) para el detalle por vuelta")

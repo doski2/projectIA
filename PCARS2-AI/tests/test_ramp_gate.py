@@ -90,7 +90,7 @@ def test_save_and_load_roundtrip(tmp_path):
     f = tmp_path / "sub" / "ramp.json"
     g.save(f)
     h = RampGate.load(f)
-    assert h == g and h.band == 60 and h.pos == 1 and h.clean_cycles == 1
+    assert h is not None and h == g and h.band == 60 and h.pos == 1 and h.clean_cycles == 1
 
 
 def test_restart_cycle_discards_partial_cycle():

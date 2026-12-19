@@ -61,7 +61,7 @@ def cruces(d: dict, mapa: Mapa, ruedas: tuple[int, int], signo: float, borde: np
     """Cruces de un lado: `signo` −1 izquierda, +1 derecha. Devuelve s, n de la rueda, límite del vídeo y error (m) de cada uno."""
     marcha = d["v"] > MIN_KMH
     s_map, n_car = mapa.xz_a_sn(d["x"], d["z"], s_hint=d["s"])
-    dentro = np.isin(d["terreno"][:, list(ruedas)], list(RACING_TERRAIN_IDS)).all(axis=1)
+    dentro = np.asarray(np.isin(d["terreno"][:, list(ruedas)], list(RACING_TERRAIN_IDS)).all(axis=1))
     out, ultimo = [], {"saliendo": -1e9, "entrando": -1e9}
     for i in np.where(marcha[1:] & marcha[:-1] & (dentro[1:] != dentro[:-1]))[0] + 1:
         sentido = "saliendo" if dentro[i - 1] else "entrando"

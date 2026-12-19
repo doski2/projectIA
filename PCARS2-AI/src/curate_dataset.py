@@ -20,7 +20,7 @@ import argparse
 import json
 import os
 import time
-from typing import Optional
+from typing import Any, Dict, Optional
 
 import numpy as np
 
@@ -103,7 +103,7 @@ def curate(
     def pick(values: list, dtype) -> np.ndarray:
         return np.array(values, dtype=dtype)[keep]
 
-    new = {
+    new: Dict[str, Any] = {
         "obs": pick(obs_l, np.float32).reshape(-1, OBS_UNIVERSAL_DIM),
         "act": pick(act_l, np.float32).reshape(-1, 3),
         "rid": pick(rid_l, np.int64),

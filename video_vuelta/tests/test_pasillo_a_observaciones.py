@@ -17,7 +17,7 @@ def _base():
 
 
 def _datos(**kw):
-    d = {"borde_izq": [-5.0] * N, "borde_dcha": [6.0] * N, "sigma_izq": [0.1] * N, "sigma_dcha": [0.6] * N}
+    d: dict[str, list[float | None]] = {"borde_izq": [-5.0] * N, "borde_dcha": [6.0] * N, "sigma_izq": [0.1] * N, "sigma_dcha": [0.6] * N}
     d.update(kw)
     return d
 

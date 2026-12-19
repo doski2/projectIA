@@ -20,6 +20,7 @@ def test_starts_at_the_beginning_of_the_window_with_the_first_speed():
     assert _u(a, 3100.0).target_kmh is None  # antes de la ventana
     dec = _u(a, 3210.0, 60.0)
     assert dec.target_kmh == 80.0 and dec.free_lateral and dec.tag == TAG_ARC
+    assert dec.event is not None
     assert dec.event["phase"] == "start" and dec.event["target_kmh"] == 80.0
     assert _u(a, 3500.0, 75.0).target_kmh == 80.0  # sigue mientras dure la ventana
 
@@ -37,7 +38,7 @@ def test_clean_pass_advances_to_the_next_speed_on_the_next_lap():
     _u(a, 3210.0)
     _u(a, 300.0, 80.0)  # cruza la meta dentro de la ventana
     dec = _u(a, 601.0, 80.0)  # fuera: pasada limpia
-    assert dec.target_kmh is None and dec.event["result"] == "clean"
+    assert dec.target_kmh is None and dec.event is not None and dec.event["result"] == "clean"
     assert a.clean_speeds == [80.0] and a.k == 1 and not a.finished
     assert _u(a, 2000.0).target_kmh is None
     assert _u(a, 3210.0).target_kmh == 85.0  # vuelta siguiente: 85
@@ -47,7 +48,7 @@ def test_all_speeds_done_finishes():
     a = _arc(speeds=(80.0,))
     _u(a, 3210.0)
     dec = _u(a, 601.0, 80.0)
-    assert a.finished and dec.event["result"] == "clean"
+    assert a.finished and dec.event is not None and dec.event["result"] == "clean"
     assert _u(a, 3210.0).target_kmh is None  # no hay más pasadas
 
 

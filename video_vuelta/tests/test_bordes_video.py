@@ -75,7 +75,7 @@ def test_validar_cuenta_los_metros_dentro_de_la_horquilla(tmp_path):
     n = np.full(20, np.nan)
     n[3], n[4], n[5] = -3.0, -3.0, -6.0  # el 5 cae lejos de la horquilla
     res = {"izq": {"n": n}, "dcha": {"n": np.full(20, np.nan)}}
-    obs = {k: [None] * 20 for k in ("izq_dentro", "izq_fuera", "dcha_dentro", "dcha_fuera")}
+    obs: dict[str, list[float | None]] = {k: [None] * 20 for k in ("izq_dentro", "izq_fuera", "dcha_dentro", "dcha_fuera")}
     for i in (3, 4, 5):
         obs["izq_dentro"][i], obs["izq_fuera"][i] = -2.8, -3.4
     ruta = tmp_path / "obs.json"

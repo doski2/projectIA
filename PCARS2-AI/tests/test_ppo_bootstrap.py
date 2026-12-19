@@ -2,6 +2,7 @@
 
 import inspect
 import math
+from typing import Any, cast
 
 import numpy as np
 import torch
@@ -40,7 +41,7 @@ def test_env_accepts_steer_comp_and_can_hold_brake():
     assert "steer_comp" in inspect.signature(PCARS2Env.__init__).parameters
     env = object.__new__(PCARS2Env)
     calls = []
-    env._controller = type("C", (), {"apply_action": lambda self, *a: calls.append(a)})()
+    env._controller = cast(Any, type("C", (), {"apply_action": lambda self, *a: calls.append(a)})())
     env.hold_brake()
     assert calls == [(0.0, 1.0, 0.0)]
 
