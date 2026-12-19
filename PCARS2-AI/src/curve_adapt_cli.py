@@ -4,6 +4,8 @@ Opciones nuevas: `--curve-adapt`, `--curve-adapt-only lat,exit,brake`, `--curve-
 `--curve-adapt-save` (el mapa «limpio», con las dos últimas vueltas sin bajadas, y además `<mapa>_ultimo.json` en cada vuelta), `--curve-adapt-fixed`, `--curve-adapt-max lat=14.6,exit=23.4,brake=13.2`
 `--curve-adapt-lat-real-max` (el canal lat no sube una curva cuyo lateral real ya llega a esa cota; apagado por defecto)
 y `--curve-adapt-linked` (los síntomas de una curva enlazada cuentan también para el lateral de la anterior; apagado por defecto).
+Para buscar el límite con cuidado, también apagados por defecto: `--curve-adapt-pause-severe` (tras una vuelta con algo «grave» no sube nada) y
+`--curve-adapt-lat-high-up 0.02` (paso del canal lat a partir de 14,6 m/s²).
 
 Las de antes (`--lat-adapt*`, `--exit-adapt*`, `--brake-adapt*`) siguen valiendo como alias con el mismo efecto: cada una activa su canal, su `-load` carga el mapa de
 formato 1 en ese canal, su `-fixed` congela ese canal, y la cota máxima sale como antes (lateral: el menor de `--lat-adapt-cap` y base × `--lat-adapt-max-scale`;
@@ -36,6 +38,8 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
                    help="El canal lat no sube una curva cuyo lateral real (p90 del paso por curva) ya llega a esto, en m/s²: decisión «limite» (0 = sin freno, por defecto).")
     g.add_argument("--curve-adapt-linked", action="store_true",
                    help="Si una curva va enlazada con la anterior (sin frenada en medio), su |CTE|, deriva y ruedas fuera cuentan también para el canal lat de la anterior.")
+    g.add_argument("--curve-adapt-pause-severe", action="store_true", help="Tras una vuelta con algún veredicto «grave» (salida, deriva > 7°) no sube ninguna magnitud de ninguna curva.")
+    g.add_argument("--curve-adapt-lat-high-up", type=float, default=0.0, help="Paso de subida del canal lat a partir de 14,6 m/s², p. ej. 0.02 (0 = el de siempre, 0.04).")
     # alias de las opciones de antes
     g.add_argument("--lat-adapt", action="store_true", help="Alias: --curve-adapt con el canal lat.")
     g.add_argument("--lat-adapt-max-scale", type=float, default=DEFAULT_SCALE["lat"], help="Alias: cota del canal lat = base × esto (sin pasar de --lat-adapt-cap).")
@@ -107,6 +111,12 @@ def build(args: Any, reference: str, track_length: float) -> Optional["CurveRunt
             if "lat" not in channels or "brake" not in channels:
                 raise SystemExit("--curve-adapt-linked necesita los canales lat y brake (sin brake no se sabe si se frena entre dos curvas)")
             cfg.linked = True
+        cfg.pause_severe = bool(getattr(args, "curve_adapt_pause_severe", False))
+        high_up = float(getattr(args, "curve_adapt_lat_high_up", 0.0) or 0.0)
+        if high_up:
+            if "lat" not in channels or not 0.0 < high_up <= cfg.up:
+                raise SystemExit(f"--curve-adapt-lat-high-up necesita el canal lat y un paso entre 0 y {cfg.up:g}")
+            cfg.lat_high_up = high_up
         cfg.learn = not getattr(args, "curve_adapt_fixed", False)
         for item in getattr(args, "curve_adapt_load", []) or []:
             ch, sep, path = str(item).partition("=")
@@ -158,7 +168,8 @@ def build(args: Any, reference: str, track_length: float) -> Optional["CurveRunt
     estado = "fijo" if not cfg.learn else ("aprende" + (f", fijos: {','.join(cfg.fixed)}" if cfg.fixed else ""))
     print(f"[Learn] ajuste por curva: canales {','.join(adapter.channels)} ({estado}) | bases " + " ".join(f"{ch}={bases[ch]:g}" for ch in adapter.channels)
           + " | cotas " + " ".join(f"{ch}={cfg.minima[ch]:g}-{cfg.maxima[ch]:g}" for ch in adapter.channels) + " m/s²"
-          + (f" | lateral real hasta {cfg.lat_real_max:g}" if cfg.lat_real_max else "") + (" | curvas enlazadas" if cfg.linked else ""))
+          + (f" | lateral real hasta {cfg.lat_real_max:g}" if cfg.lat_real_max else "") + (" | curvas enlazadas" if cfg.linked else "")
+          + (" | pausa tras grave" if cfg.pause_severe else "") + (f" | paso lat {cfg.lat_high_up:g} desde {cfg.lat_high_from:g}" if cfg.lat_high_up else ""))
     return CurveRuntime(adapter, save, str(getattr(args, "experiment", "") or ""), int(track_length),
                         setup_path=Path(reference).with_name("reglaje_vigente.json"))
 
@@ -192,7 +203,7 @@ def _lat_accel(telem: Any) -> Optional[float]:
 class CurveRuntime:
     """Arranque con las condiciones de hoy, un tick, y al cerrar cada vuelta: aplicar al teacher, registrar, guardar e imprimir."""
 
-    CHANGES = ("sube", "baja", "aviso", "limite", "tope")
+    CHANGES = ("sube", "baja", "aviso", "limite", "tope", "pausa")
 
     def __init__(self, adapter: CurveAdapter, save_path: str, experiment: str, track_m: int, setup_path: Optional[Path] = None):
         self.adapter = adapter

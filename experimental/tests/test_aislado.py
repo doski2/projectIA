@@ -501,4 +501,7 @@ def test_curve_adapt_options_go_to_learn_driver_only_when_asked():
     argv = aislado.build_argv(Path("python"), "a2_x", 140.0, 3, teacher_only=True, curve_adapt=True, curve_adapt_lat_real_max=15.5)
     assert argv[argv.index("--curve-adapt-lat-real-max") + 1] == "15.5"
     assert "--curve-adapt-linked" not in argv
+    assert "--curve-adapt-pause-severe" not in argv and "--curve-adapt-lat-high-up" not in argv
+    argv = aislado.build_argv(Path("python"), "a2_x", 140.0, 3, teacher_only=True, curve_adapt=True, curve_adapt_pause_severe=True, curve_adapt_lat_high_up=0.02)
+    assert "--curve-adapt-pause-severe" in argv and argv[argv.index("--curve-adapt-lat-high-up") + 1] == "0.02"
     assert "--curve-adapt-linked" in aislado.build_argv(Path("python"), "a2_x", 140.0, 3, teacher_only=True, curve_adapt=True, curve_adapt_linked=True)

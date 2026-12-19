@@ -3,6 +3,10 @@
 Lo más reciente arriba. Historia anterior en `experimental/docs/DIARIO.md`. Las «V» son entradas del
 registro de decisiones (`DECISIONES.md`), no versiones del software.
 
+- **2026-12-19 (tarde) — «Medir»: base nueva de 1:42.215, casi un segundo menos (V135).** Con el mapa corregido a mano, siete vueltas seguidas entran en una décima y el coche no se sale ni toca la hierba. Lo ganado está sobre todo en C8 y C9. C4 sigue abriéndose en dos de cada siete vueltas. Toca arreglar el ajuste, que culpa al gas de lo que hace el exceso de velocidad en la curva, antes de volver a aprender.
+
+- **2026-12-19 (tarde) — «Cota»: 1:42.118, un segundo menos, con una salida en C2 (V133-V134).** El primer intento subía a pasos largos y acabó en C2 con la suspensión dañada. El segundo, con pasos de la mitad y una pausa tras cada susto, baja el récord a 1:42.118. La mejora viene sobre todo de C8, C9, C10 y C14. C1-C2 encuentra su límite en 15,5 y el coche se sale una vez, sin daño. Queda un fallo del ajuste por arreglar: en C4 y C10 culpa al gas de salida de lo que hace el exceso de velocidad en la curva. Toca «medir» con un mapa corregido a mano.
+
 - **2026-12-19 (mediodía) — «Medir»: base de 1:43.175, siete vueltas en 0,14 s (V132).** Con el mapa de «aprender 3» congelado el coche repite el ritmo vuelta tras vuelta, con un récord de 1:43.124. El lateral real medido en las curvas que están en el tope deja margen, sobre todo en C3, C8, C9 y C12. El usuario confirma los valores de «cota»: 16,5 y 15,5.
 
 - **2026-12-19 (mediodía) — «Aprender 3»: 1:43.152 sin pisar la hierba (V131).** El ajuste con curvas enlazadas frena C5 en cuanto C6 se abre, pierde una décima dos vueltas y la recupera. Récord nuevo y 11 de las 14 curvas en el tope de 14,6: este ajuste ya casi no da más sin subir la cota. Toca «medir» y después «cota».

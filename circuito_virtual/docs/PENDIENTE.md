@@ -1,6 +1,6 @@
 # Pendiente de circuito_virtual
 
-Estado al **2026-12-19** (V1-V132; última sesión, la del 2026-12-19). Aquí va **solo lo vigente**: qué toca, los comandos
+Estado al **2026-12-19** (V1-V135; última sesión, la del 2026-12-19). Aquí va **solo lo vigente**: qué toca, los comandos
 y las reglas. Cuando algo se termina, sale de aquí: la decisión y sus cifras van a `DECISIONES.md` y la historia a
 `DIARIO.md`.
 
@@ -15,20 +15,20 @@ y las reglas. Cuando algo se termina, sale de aquí: la decisión y sus cifras v
 
 | | Seco | Nieve / mojado |
 | --- | --- | --- |
-| **Mejor vuelta** | **1:43.124** (V132, `20261219T105439Z`); **base: 1:43.175 de media** en 7 vueltas | **2:13.8** (V128, `20261120T235705Z`), aún bajando ≈ 0,3 s por vuelta |
+| **Mejor vuelta** | **1:42.118** (V134, `20261219T124922Z`, aprendiendo); **base medida: 1:42.215 de media** en 7 vueltas (V135) | **2:13.8** (V128, `20261120T235705Z`), aún bajando ≈ 0,3 s por vuelta |
 | **Receta** | Banda 155, 4.ª marcha, cambio a 7400 rpm, preview 0,5, `k_heading` 1,0, `--curve-adapt --curve-adapt-linked` | Banda 110, lateral base 5, frenada 5, círculos 6 / 7, neumáticos de lluvia, `--curve-adapt` |
-| **Mapa de partida** (`pistas/sugo_gp/mapas_curva/`) | `seco_b155_pv05_t18.json` (vuelta 10 de V131) | `nieve_b110_t13.json` |
+| **Mapa de partida** (`pistas/sugo_gp/mapas_curva/`) | `seco_b155_pv05_t18_medir4.json` (medido en V135) | `nieve_b110_t13.json` |
 | **Condiciones** | Pista 18 °C, ambiente 10 °C, nublado, viento 0 | Pista 13 °C, ambiente 10 °C, `rain` 91-102 |
-| **Siguiente** | «cota» | Banda 110 otra vez |
+| **Siguiente** | Atribución `lat`/`exit` (código, sin juego) | Banda 110 otra vez |
 
 - **Línea de referencia:** `sugo_optima_a1mu9c12d11.json` (V105), con el pasillo medido por vídeo.
 - **Ajuste por curva** (`curve_adapt.py`, V124): tres canales por curva en valores absolutos, `lat` (límite lateral), `exit`
   (gas de salida) y `brake` (frenada). Las opciones `--lat/exit/brake-adapt*` son alias. Además del mapa limpio escribe
   `<mapa>_ultimo.json` en cada vuelta. Con `--curve-adapt-linked` (V130), lo que pasa en una curva sin frenada previa también
   frena a la anterior (C5 → C6).
-- **Qué limita el tiempo (V125, V131):** 11 de las 14 curvas están en el tope lateral de 14,6, que es del perfil y no del coche (el lateral
-  real p90 es de 10-14 m/s²). El gas de salida está en su límite útil y la frenada, afinada. La mayor pérdida que queda
-  (≈ 1,1 s, cota superior) es la salida con el gas recortado, que se gana con reglaje y trazada.
+- **Qué limita el tiempo (V134):** C1-C2 tiene su límite en 15,5 de `lat` (a ese valor se sale en C2); C4 no gana por encima de
+  15,2 y C10 se abre desde 15,8. C7, C8, C9 y C14 llegan limpias a la cota de 16,5. La mayor pérdida que queda (≈ 1,1 s en V125,
+  cota superior) es la salida con el gas recortado, que se gana con reglaje y trazada.
 - **Código:** `log_schema` 5. Cada opción del teacher es opt-in y su valor por defecto es el de producción.
 
 ## AL RETOMAR
@@ -39,9 +39,10 @@ algo, se actualiza ese archivo. Anotar pista y ambiente, `git status` limpio y C
 
 ### En seco, por orden
 
-1. **«cota»:** 14 vueltas desde `seco_b155_pv05_t18.json`, con la cota del perfil a 16,5 y el freno del lateral real a 15,5
-   (V125; valores confirmados en V132). Vigilar C4, C6 y C12.
-2. **«medir»:** 8 vueltas con el mapa de «cota» congelado, frente a la base de 1:43.175 de media (V132).
+1. **Atribución de la salida (código, sin juego):** si la salida de una curva sigue mal después de bajar `exit`, que baje `lat`
+   (C4 y C10, V134). Comprobarlo con `repetir_ajuste.py` antes de volver a aprender.
+2. **«Aprender» con la atribución arreglada y «medir»**, desde `seco_b155_pv05_t18_medir4.json`, frente a la base de 1:42.215
+   de media (V135). Los comandos se preparan con el punto 1 hecho.
 3. **Umbrales provisionales** del ajuste: fijarlos con lo visto (la deriva ya roza 5,5°) y, si hace falta, pasos más finos
    de `exit` y `brake` cerca del límite.
 4. **Reglaje**, un cambio cada vez con «aprender» + «medir» (ver «Bloque de reglaje»).
@@ -66,16 +67,16 @@ llega a 4,1° (V128).
 Los lanza el usuario, con el juego delante y Ctrl+C si el coche oscila o se sale. Una sesión nueva cambia **una** opción y el
 nombre del experimento. Antes de dar por bueno un comando: `experimental/common/validar_comando.py <archivo con el comando>`.
 
-**«cota»** (seco):
+**«cota»** (seco; hecha en V134, es la plantilla para volver a aprender por encima de 14,6):
 
 ```text
-C:\Users\doski\projectIA\.venv\Scripts\python.exe C:\Users\doski\projectIA\experimental\common\aislado.py --teacher-only --speed-band 155 --max-gear 4 --upshift-rpm 7400 --lat-accel-limit 9.5 --steer-ff-gain 0.003 --steer-ff-v0-kmh 0 --steer-ff-cap-kmh 100 --steer-preview-s 0.5 --steer-slip-gain 8 --lat-gain-v0-kmh 70 --steer-heading-gain 1.0 --throttle-max 1.0 --brake-decel-straight 11 --brake-overspeed-straight-ms 2.5 --brake-slip-limit 0.25 --brake-slip-hold 0.85 --pedal-technique --brake-profile --brake-circle 10 --exit-circle 18 --profile-peak-min-m 60 --profile-peak-min-kmh 8 --curve-adapt --curve-adapt-linked --curve-adapt-load C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\mapas_curva\seco_b155_pv05_t18.json --curve-adapt-max lat=16.5 --curve-adapt-lat-real-max 15.5 --curve-adapt-save C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\mapas_curva\seco_b155_pv05_t18_cota.json --reference C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\sugo_optima_a1mu9c12d11.json --experiment a2_optA1mu9c12_155_g4_up7400_lat95_slip8_v70_ff0_cap100_pv05_kh10_gas1_fr11_perfil_c10_slip_exit18_curva_cota165_real155_enlazadas_dif60_frenos55_comb12_refd11_l14 --laps 14
+C:\Users\doski\projectIA\.venv\Scripts\python.exe C:\Users\doski\projectIA\experimental\common\aislado.py --teacher-only --speed-band 155 --max-gear 4 --upshift-rpm 7400 --lat-accel-limit 9.5 --steer-ff-gain 0.003 --steer-ff-v0-kmh 0 --steer-ff-cap-kmh 100 --steer-preview-s 0.5 --steer-slip-gain 8 --lat-gain-v0-kmh 70 --steer-heading-gain 1.0 --throttle-max 1.0 --brake-decel-straight 11 --brake-overspeed-straight-ms 2.5 --brake-slip-limit 0.25 --brake-slip-hold 0.85 --pedal-technique --brake-profile --brake-circle 10 --exit-circle 18 --profile-peak-min-m 60 --profile-peak-min-kmh 8 --curve-adapt --curve-adapt-linked --curve-adapt-pause-severe --curve-adapt-lat-high-up 0.02 --curve-adapt-load C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\mapas_curva\seco_b155_pv05_t18.json --curve-adapt-max lat=16.5 --curve-adapt-lat-real-max 15.5 --curve-adapt-save C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\mapas_curva\seco_b155_pv05_t18_cota2.json --reference C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\sugo_optima_a1mu9c12d11.json --experiment a2_optA1mu9c12_155_g4_up7400_lat95_slip8_v70_ff0_cap100_pv05_kh10_gas1_fr11_perfil_c10_slip_exit18_curva_cota2_165_real155_paso2_dif60_frenos55_comb12_refd11_l14 --laps 14
 ```
 
-**«medir»** (seco; tras «cota», cambiar el mapa por el de «cota» y el nombre del experimento):
+**«medir»** (seco; hecha en V135, es la plantilla para medir otro mapa; sin `--curve-adapt-max lat=16.5` el mapa se recorta a 14,6 sin avisar):
 
 ```text
-C:\Users\doski\projectIA\.venv\Scripts\python.exe C:\Users\doski\projectIA\experimental\common\aislado.py --teacher-only --speed-band 155 --max-gear 4 --upshift-rpm 7400 --lat-accel-limit 9.5 --steer-ff-gain 0.003 --steer-ff-v0-kmh 0 --steer-ff-cap-kmh 100 --steer-preview-s 0.5 --steer-slip-gain 8 --lat-gain-v0-kmh 70 --steer-heading-gain 1.0 --throttle-max 1.0 --brake-decel-straight 11 --brake-overspeed-straight-ms 2.5 --brake-slip-limit 0.25 --brake-slip-hold 0.85 --pedal-technique --brake-profile --brake-circle 10 --exit-circle 18 --profile-peak-min-m 60 --profile-peak-min-kmh 8 --curve-adapt --curve-adapt-fixed --curve-adapt-load C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\mapas_curva\seco_b155_pv05_t18.json --reference C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\sugo_optima_a1mu9c12d11.json --experiment a2_optA1mu9c12_155_g4_up7400_lat95_slip8_v70_ff0_cap100_pv05_kh10_gas1_fr11_perfil_c10_slip_exit18_curva_mide3_dif60_frenos55_comb12_refd11_l8 --laps 8
+C:\Users\doski\projectIA\.venv\Scripts\python.exe C:\Users\doski\projectIA\experimental\common\aislado.py --teacher-only --speed-band 155 --max-gear 4 --upshift-rpm 7400 --lat-accel-limit 9.5 --steer-ff-gain 0.003 --steer-ff-v0-kmh 0 --steer-ff-cap-kmh 100 --steer-preview-s 0.5 --steer-slip-gain 8 --lat-gain-v0-kmh 70 --steer-heading-gain 1.0 --throttle-max 1.0 --brake-decel-straight 11 --brake-overspeed-straight-ms 2.5 --brake-slip-limit 0.25 --brake-slip-hold 0.85 --pedal-technique --brake-profile --brake-circle 10 --exit-circle 18 --profile-peak-min-m 60 --profile-peak-min-kmh 8 --curve-adapt --curve-adapt-fixed --curve-adapt-load C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\mapas_curva\seco_b155_pv05_t18_medir4.json --curve-adapt-max lat=16.5 --reference C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\sugo_optima_a1mu9c12d11.json --experiment a2_optA1mu9c12_155_g4_up7400_lat95_slip8_v70_ff0_cap100_pv05_kh10_gas1_fr11_perfil_c10_slip_exit18_curva_mide4_cota165_dif60_frenos55_comb12_refd11_l8 --laps 8
 ```
 
 **Nieve o lluvia, banda 110:**

@@ -159,6 +159,49 @@ def test_the_curve_before_is_not_blamed_when_not_linked_or_for_wheelspin(cfg, fr
     assert _dec(r, 1, "lat") == "sube"
 
 
+def test_entering_the_next_curve_wide_blames_the_one_before_even_if_the_next_one_brakes_or_its_profile_rules():
+    ad = _ad(linked=True, linked_gap_m=100.0, linked_under_ms=1.0)  # a −0,8 m/s del perfil y con frenada: por velocidad no estaría enlazada
+    _vuelta(ad, 1)
+    r = _vuelta(ad, 2, frenada={2: {"cte": 2.0}}, lat={2: {"cte": 2.0, "deriva": 8.0}})
+    assert _dec(r, 1, "lat") == "baja" and "C2 enlazada: deriva 8.0" in r["curvas"]["1"]["lat"]["motivo"]
+
+
+def test_entering_the_next_curve_wide_without_symptoms_only_stops_the_climb():
+    ad = _ad(linked=True, linked_gap_m=100.0)
+    _vuelta(ad, 1)
+    _vuelta(ad, 2, lat={2: {"cte": 1.7}})
+    r = _vuelta(ad, 3, lat={2: {"cte": 1.7}})
+    assert _dec(r, 1, "lat") == "igual" and "entra en C2 a 1.70 m" in r["curvas"]["1"]["lat"]["motivo"]
+    assert _dec(r, 2, "lat") == "sube"
+
+
+def test_nothing_climbs_after_a_lap_with_a_severe_symptom_and_the_turn_is_kept():
+    ad = _ad(pause_severe=True)
+    _vuelta(ad, 1)
+    _vuelta(ad, 2)
+    r = _vuelta(ad, 3, salida={3: {"deriva": 8.0}})
+    assert _dec(r, 3, "exit") == "baja"
+    assert all(cell["decision"] != "sube" for row in r["curvas"].values() for cell in row.values())
+    assert _dec(r, 1, "lat") == "pausa" and ad.state[1]["lat"].value == 9.5
+    assert _dec(_vuelta(ad, 4), 1, "lat") == "sube"
+    sin = _ad()
+    _vuelta(sin, 1)
+    _vuelta(sin, 2)
+    assert _dec(_vuelta(sin, 3, salida={3: {"deriva": 8.0}}), 1, "lat") == "sube"  # apagado por defecto
+
+
+def test_lat_climbs_with_the_short_step_from_the_old_ceiling_and_does_not_jump_over_it():
+    ad = _ad(channels=["lat"], lat_high_up=0.02, maxima={"lat": 16.5, "exit": 23.4, "brake": 13.2})
+    ad.state[1]["lat"].value, ad.state[2]["lat"].value = 14.6, 14.4
+    _vuelta(ad, 1)
+    _vuelta(ad, 2)
+    _vuelta(ad, 3)
+    assert ad.state[1]["lat"].value == pytest.approx(14.6 * 1.02) and ad.state[2]["lat"].value == pytest.approx(14.6)
+    assert ad.state[3]["lat"].value == pytest.approx(9.5 * 1.04)
+    _vuelta(ad, 4)
+    assert ad.state[2]["lat"].value == pytest.approx(14.6 * 1.02)
+
+
 def test_one_bad_lap_is_only_a_warning_and_two_of_the_last_three_go_down_and_freeze():
     ad = _ad(channels=["lat"])
     _vuelta(ad, 1)

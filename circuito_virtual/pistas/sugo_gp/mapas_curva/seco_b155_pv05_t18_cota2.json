@@ -1,0 +1,365 @@
+{
+  "version": 2,
+  "curvas": {
+    "1": {
+      "lat": {
+        "valor": 14.564,
+        "ultimo_malo": 15.494,
+        "estado": "congelada"
+      },
+      "exit": {
+        "valor": 17.711,
+        "ultimo_malo": 18.841,
+        "estado": "igual"
+      },
+      "brake": {
+        "valor": 11.0,
+        "ultimo_malo": null,
+        "estado": "igual"
+      }
+    },
+    "2": {
+      "lat": {
+        "valor": 14.564,
+        "ultimo_malo": 15.494,
+        "estado": "congelada"
+      },
+      "exit": {
+        "valor": 20.676,
+        "ultimo_malo": 21.996,
+        "estado": "congelada"
+      },
+      "brake": {
+        "valor": 11.0,
+        "ultimo_malo": null,
+        "estado": "sin datos"
+      }
+    },
+    "3": {
+      "lat": {
+        "valor": 14.855,
+        "ultimo_malo": 15.804,
+        "estado": "congelada"
+      },
+      "exit": {
+        "valor": 23.4,
+        "ultimo_malo": null,
+        "estado": "igual"
+      },
+      "brake": {
+        "valor": 11.0,
+        "ultimo_malo": null,
+        "estado": "igual"
+      }
+    },
+    "4": {
+      "lat": {
+        "valor": 16.442,
+        "ultimo_malo": null,
+        "estado": "sube"
+      },
+      "exit": {
+        "valor": 14.321,
+        "ultimo_malo": 15.235,
+        "estado": "igual"
+      },
+      "brake": {
+        "valor": 11.0,
+        "ultimo_malo": null,
+        "estado": "igual"
+      }
+    },
+    "5": {
+      "lat": {
+        "valor": 12.386,
+        "ultimo_malo": 12.48,
+        "estado": "limite"
+      },
+      "exit": {
+        "valor": 16.114,
+        "ultimo_malo": 17.143,
+        "estado": "igual"
+      },
+      "brake": {
+        "valor": 13.2,
+        "ultimo_malo": null,
+        "estado": "sin datos"
+      }
+    },
+    "6": {
+      "lat": {
+        "valor": 12.99,
+        "ultimo_malo": 13.088,
+        "estado": "igual"
+      },
+      "exit": {
+        "valor": 17.885,
+        "ultimo_malo": 19.027,
+        "estado": "igual"
+      },
+      "brake": {
+        "valor": 11.0,
+        "ultimo_malo": null,
+        "estado": "sin datos"
+      }
+    },
+    "7": {
+      "lat": {
+        "valor": 16.442,
+        "ultimo_malo": null,
+        "estado": "sube"
+      },
+      "exit": {
+        "valor": 18.0,
+        "ultimo_malo": null,
+        "estado": "igual"
+      },
+      "brake": {
+        "valor": 11.0,
+        "ultimo_malo": null,
+        "estado": "igual"
+      }
+    },
+    "8": {
+      "lat": {
+        "valor": 16.12,
+        "ultimo_malo": null,
+        "estado": "sube"
+      },
+      "exit": {
+        "valor": 18.687,
+        "ultimo_malo": null,
+        "estado": "igual"
+      },
+      "brake": {
+        "valor": 13.2,
+        "ultimo_malo": null,
+        "estado": "turno"
+      }
+    },
+    "9": {
+      "lat": {
+        "valor": 16.442,
+        "ultimo_malo": null,
+        "estado": "sube"
+      },
+      "exit": {
+        "valor": 18.0,
+        "ultimo_malo": null,
+        "estado": "igual"
+      },
+      "brake": {
+        "valor": 11.0,
+        "ultimo_malo": null,
+        "estado": "igual"
+      }
+    },
+    "10": {
+      "lat": {
+        "valor": 15.494,
+        "ultimo_malo": null,
+        "estado": "sube"
+      },
+      "exit": {
+        "valor": 23.4,
+        "ultimo_malo": null,
+        "estado": "igual"
+      },
+      "brake": {
+        "valor": 13.2,
+        "ultimo_malo": null,
+        "estado": "turno"
+      }
+    },
+    "11": {
+      "lat": {
+        "valor": 14.088,
+        "ultimo_malo": 14.524,
+        "estado": "igual"
+      },
+      "exit": {
+        "valor": 21.371,
+        "ultimo_malo": 22.735,
+        "estado": "igual"
+      },
+      "brake": {
+        "valor": 13.2,
+        "ultimo_malo": null,
+        "estado": "tope"
+      }
+    },
+    "12": {
+      "lat": {
+        "valor": 14.892,
+        "ultimo_malo": null,
+        "estado": "igual"
+      },
+      "exit": {
+        "valor": 21.823,
+        "ultimo_malo": null,
+        "estado": "igual"
+      },
+      "brake": {
+        "valor": 12.801,
+        "ultimo_malo": null,
+        "estado": "igual"
+      }
+    },
+    "13": {
+      "lat": {
+        "valor": 15.804,
+        "ultimo_malo": null,
+        "estado": "sube"
+      },
+      "exit": {
+        "valor": 23.4,
+        "ultimo_malo": null,
+        "estado": "igual"
+      },
+      "brake": {
+        "valor": 11.0,
+        "ultimo_malo": null,
+        "estado": "sin datos"
+      }
+    },
+    "14": {
+      "lat": {
+        "valor": 16.442,
+        "ultimo_malo": null,
+        "estado": "sube"
+      },
+      "exit": {
+        "valor": 18.0,
+        "ultimo_malo": null,
+        "estado": "sin datos"
+      },
+      "brake": {
+        "valor": 11.0,
+        "ultimo_malo": null,
+        "estado": "sin datos"
+      }
+    }
+  },
+  "bases": {
+    "lat": 9.5,
+    "exit": 18.0,
+    "brake": 11.0
+  },
+  "maximos": {
+    "lat": 16.5,
+    "exit": 23.4,
+    "brake": 13.2
+  },
+  "razon_libre": 0.9427,
+  "reglaje": {
+    "_nota": "Reglaje del garaje vigente en Sugo. Lo actualiza el usuario a mano cada vez que cambia algo en el garaje (y la fecha). El ajuste por curva lo guarda en su mapa y lo compara al cargarlo: si difiere, aplica el mapa pero olvida la memoria de niveles malos. Las claves que empiezan por _ no cuentan en la comparación. Fuente: PCARS2-AI/docs/CONFIGURACION_JUEGO.md (capturas 2026-10-25, revisadas 2026-11-11) y V95, V99, V112, V118.",
+    "_fecha": "2026-11-12",
+    "compuesto": "Lisos",
+    "presion_neumaticos_bar": {
+      "delante": 1.25,
+      "detras": 1.15
+    },
+    "frenos": {
+      "presion_pct": 90,
+      "reparto_delante_pct": 55
+    },
+    "suspension": {
+      "relacion_direccion": 12.0,
+      "pivote_deg": 5.0,
+      "caida_deg": {
+        "delante": -1.5,
+        "detras": -2.0
+      },
+      "puntera_deg": {
+        "delante": -0.2,
+        "detras": 0.4
+      },
+      "altura_mm": {
+        "delante": 85,
+        "detras": 95
+      },
+      "muelle_n_mm": {
+        "delante": 48,
+        "detras": 38
+      },
+      "barra_n_mm": {
+        "delante": 20,
+        "detras": 2
+      }
+    },
+    "amortiguadores": {
+      "tope_mm": {
+        "delante": 20,
+        "detras": 20
+      },
+      "compresion_lenta": {
+        "delante": 3600,
+        "detras": 2300
+      },
+      "extension_lenta": {
+        "delante": 3700,
+        "detras": 3700
+      },
+      "compresion_rapida": {
+        "delante": 1600,
+        "detras": 1500
+      },
+      "extension_rapida": {
+        "delante": 2300,
+        "detras": 2000
+      },
+      "transicion_compresion_n": {
+        "delante": 250,
+        "detras": 100
+      },
+      "transicion_extension_n": {
+        "delante": -210,
+        "detras": -200
+      }
+    },
+    "motor": {
+      "gasolina_l": 12,
+      "radiador_pct": 75,
+      "freno_motor": 8,
+      "control_traccion_pct": 10,
+      "abs_pct": 75
+    },
+    "marchas": {
+      "final": 3.444,
+      "relaciones": [
+        2.846,
+        1.875,
+        1.421,
+        1.125
+      ]
+    },
+    "diferencial": {
+      "ddl_embragues": true,
+      "punto_muerto_deg": 60
+    }
+  },
+  "conditions": {
+    "rain": 0,
+    "track_c": 18,
+    "ambient_c": 10,
+    "tyre_start_c": 82.8,
+    "compound": "Lisos/Lisos/Lisos/Lisos",
+    "tyre_ref_c": 53.1
+  },
+  "tyre_by_lap": {
+    "2": 61.6,
+    "3": 56.7,
+    "4": 54.5,
+    "5": 53.5,
+    "6": 53.3,
+    "7": 53.8,
+    "8": 53.0,
+    "9": 52.5
+  },
+  "laps_closed": 8,
+  "clean_tail": true,
+  "meta": {
+    "experiment": "a2_optA1mu9c12_155_g4_up7400_lat95_slip8_v70_ff0_cap100_pv05_kh10_gas1_fr11_perfil_c10_slip_exit18_curva_cota2_165_real155_paso2_dif60_frenos55_comb12_refd11_l14",
+    "lap": 9
+  }
+}

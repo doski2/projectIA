@@ -36,6 +36,11 @@ segunda la fija la primera (C5 → C6: C5 salía limpia y subía hasta 13,5 mien
 comunes de la segunda (|CTE|, deriva, ruedas fuera; no el patinazo) cuentan también como vuelta mala del canal `lat` de la primera, que deja de subir y baja con
 la regla de siempre. Enlazada = a `linked_gap_m` o menos, sin frenada propia en esa vuelta y con el coche al menos `linked_under_ms` por debajo del perfil en la
 segunda (si el perfil manda en ella, su propio canal `lat` ya puede frenarla: C4 no tiene la culpa de un derrape de C5).
+También es culpa de la primera, se frene o no y mande quien mande, si el coche **ya entra** en la segunda a `linked_entry_m` o más de la línea (C1 → C2 en
+«cota», V133: C2 ya había bajado y el coche se salió igual). Entrar así, aunque la segunda salga bien, impide subir la primera.
+
+**Cerca del límite** (2026-12-19, apagados por defecto): con `pause_severe` (`--curve-adapt-pause-severe`) ninguna magnitud sube al cerrar una vuelta con algún
+veredicto «grave» (decisión «pausa»); con `lat_high_up` (`--curve-adapt-lat-high-up`) el canal `lat` sube con ese paso a partir de `lat_high_from`.
 """
 
 from __future__ import annotations
@@ -94,6 +99,10 @@ class CurveAdaptConfig:
     linked: bool = False  # los síntomas de una curva enlazada (sin frenada antes) cuentan también para el canal lat de la curva anterior
     linked_gap_m: float = 40.0  # distancia máxima entre el final de una curva y el inicio de la siguiente para que sean enlazadas
     linked_under_ms: float = 0.5  # en la segunda, velocidad siempre al menos esto por debajo del perfil: su canal lat no manda
+    linked_entry_m: float = 1.5  # |CTE| al entrar en la segunda desde el que la culpa es de la anterior (vueltas sanas <= 1,24 m; salidas de C2, 2,0-2,4)
+    pause_severe: bool = False  # tras una vuelta con algún veredicto «grave» no sube nada
+    lat_high_up: Optional[float] = None  # paso del canal lat desde `lat_high_from` (None = el de siempre, `up`)
+    lat_high_from: float = 14.6  # m/s²: la cota de siempre; por encima, el terreno es nuevo
     # canal exit
     spin_clean_pct: float = 5.0
     spin_bad_pct: float = 6.5
@@ -266,6 +275,7 @@ class CurveAdapter:
         self.free = FreeRatio(self.cfg)
         self._lap: Optional[int] = None
         self._acc: Dict[Tuple[int, str], _Acc] = {}
+        self._entry_cte: Dict[int, float] = {}
         self._d_min = float("inf")
         self._d_max = float("-inf")
         self._tyre: List[float] = [0.0, 0.0]
@@ -326,6 +336,7 @@ class CurveAdapter:
     def _reset_lap(self, lap: Optional[int]) -> None:
         self._lap = lap
         self._acc = {(z.id, ch): _Acc() for z in self.zones for ch in self.channels}
+        self._entry_cte = {}
         self._d_min, self._d_max = float("inf"), float("-inf")
         self._tyre = [0.0, 0.0]
 
@@ -344,6 +355,9 @@ class CurveAdapter:
             self._tyre[1] += 1.0
         self._d_min = min(self._d_min, t.s)
         self._d_max = max(self._d_max, t.s)
+        zone = self.curve_zone(t.s)
+        if zone is not None and t.s <= zone.s0 + self.cfg.exit_margin_m:
+            self._entry_cte.setdefault(zone.id, abs(t.signed_cte))  # con qué desvío entra en la curva
         where = self.channel_of(t)
         if where is None:
             return update
@@ -418,18 +432,20 @@ class CurveAdapter:
             bad.append(f"{a.off} ticks con 2 ruedas fuera")
         return "", bad
 
+    _WORSE = {"sin datos": 0, "limpia": 1, "media": 2, "mala": 3, "grave": 4}
+
     def _linked_verdict(self, i: int) -> Optional[Tuple[str, str]]:
-        """Lo que la curva siguiente, si va enlazada, dice del canal `lat` de la curva `i`: («grave» | «mala», motivo), o None."""
+        """Lo que la curva siguiente, si va enlazada, dice del canal `lat` de la curva `i`: («grave» | «mala» | «media», motivo), o None."""
         c = self.cfg
         if not c.linked or i + 1 >= len(self.zones):
             return None
         nxt = self.zones[i + 1]
         if nxt.s0 - self.zones[i].s1 > c.linked_gap_m:
             return None
-        if "brake" not in self.channels or self._acc[(nxt.id, "brake")].n >= c.brake_min_ticks:
-            return None  # se frena entre las dos (o no se sabe): la velocidad de llegada la fija esa frenada
-        if self._acc[(nxt.id, "lat")].over_max > -c.linked_under_ms:
-            return None  # en la segunda manda su propio perfil: se arregla con su canal lat (sin ticks, over_max es -inf y solo cuenta la salida)
+        entry = self._entry_cte.get(nxt.id)
+        wide = entry is not None and entry >= c.linked_entry_m
+        if not wide and not self._linked_by_speed(nxt):
+            return None
         found: Optional[Tuple[str, str]] = None
         for ch in ("lat", "exit"):
             if ch not in self.channels or self._acc[(nxt.id, ch)].n < self._min_ticks(ch):
@@ -439,7 +455,17 @@ class CurveAdapter:
                 return "grave", f"C{nxt.id} enlazada: {severe}"
             if bad and found is None:
                 found = "mala", f"C{nxt.id} enlazada: " + "; ".join(bad)
+        if found is None and wide:
+            return "media", f"entra en C{nxt.id} a {entry:.2f} m de la línea"
         return found
+
+    def _linked_by_speed(self, nxt: Zone) -> bool:
+        """La velocidad en `nxt` la fija la curva anterior: ni se frena entre las dos ni manda el perfil de `nxt`."""
+        c = self.cfg
+        if "brake" not in self.channels or self._acc[(nxt.id, "brake")].n >= c.brake_min_ticks:
+            return False  # se frena entre las dos (o no se sabe): la velocidad de llegada la fija esa frenada
+        # si en la segunda manda su propio perfil, se arregla con su canal lat (sin ticks, over_max es -inf y solo cuenta la salida)
+        return self._acc[(nxt.id, "lat")].over_max <= -c.linked_under_ms
 
     def judge(self, ch: str, a: _Acc) -> Tuple[str, str]:
         """(veredicto, motivo): veredicto «sin datos», «grave», «mala», «limpia» o «media»."""
@@ -483,6 +509,7 @@ class CurveAdapter:
         up = cfg.up * (1.0 - (1.0 - cfg.climb_min_factor) * g_lap)
         out: Dict[str, Dict[str, Any]] = {}
         downs: List[str] = []
+        pause = cfg.pause_severe and any(self.judge(ch, a)[0] == "grave" for (_, ch), a in self._acc.items())
         for i, z in enumerate(self.zones):
             cands: List[str] = []
             row: Dict[str, Any] = {}
@@ -491,7 +518,7 @@ class CurveAdapter:
                 a = self._acc[(z.id, ch)]
                 verdict, why = self.judge(ch, a)
                 linked = self._linked_verdict(i) if ch == "lat" and verdict not in ("sin datos", "grave") else None
-                if linked is not None and (linked[0] == "grave" or verdict != "mala"):
+                if linked is not None and self._WORSE[linked[0]] > self._WORSE[verdict]:
                     verdict, why = linked
                 if verdict != "sin datos":
                     st.history.append("mala" if verdict in ("mala", "grave") else verdict)
@@ -508,7 +535,11 @@ class CurveAdapter:
                 st = self.state[z.id]["lat"]
                 st.decision = "limite"
                 row["lat"].update({"decision": "limite", "motivo": block})
-            if cands:  # una subida por curva y vuelta, por turno
+            if pause:  # vuelta con una salida o un derrape grande en alguna curva: no sube nada y no se gasta el turno
+                for ch in cands:
+                    self.state[z.id][ch].decision = "pausa"
+                    row[ch]["decision"] = "pausa"
+            elif cands:  # una subida por curva y vuelta, por turno
                 order = [self.channels[(self._turn[z.id] + k) % len(self.channels)] for k in range(len(self.channels))]
                 pick = next(ch for ch in order if ch in cands)
                 self._turn[z.id] = (self.channels.index(pick) + 1) % len(self.channels)
@@ -551,6 +582,11 @@ class CurveAdapter:
         top = cfg.maxima[ch]
         if st.value >= top - 1e-9:
             return "tope"
+        if ch == "lat" and cfg.lat_high_up is not None:
+            if st.value >= cfg.lat_high_from - 1e-9:
+                up = up * cfg.lat_high_up / cfg.up  # conserva el recorte por temperatura de las gomas
+            else:
+                top = min(top, cfg.lat_high_from)  # no pasa de largo: el terreno nuevo se empieza con el paso corto
         step = st.value * up
         if st.last_bad is not None:
             gap = st.last_bad - st.value
