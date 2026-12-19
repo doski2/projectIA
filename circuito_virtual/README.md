@@ -4,9 +4,8 @@ Mapa virtual de cada pista y su línea óptima: el eje, los bordes del asfalto, 
 línea que minimiza el tiempo de vuelta y su gráfico. Nace de las conclusiones de A1-A2
 (`experimental/docs/DECISIONES.md`, H56, H59, H61, D24, D25) y sirve para cualquier circuito.
 
-**Estado (2026-11-01):** mapa (D0), cotas de borde de los logs (D1a) y línea óptima sin juego (D2)
-hechos; la línea óptima ya se ha rodado en el juego (D3, en curso: gana tiempo pero el seguidor aún no
-cumple el criterio de volante). Lo que falta y los comandos vigentes están en `docs/PENDIENTE.md`.
+**Estado (2026-12-19):** mapa (D0), bordes (D1, de los logs y del vídeo) y línea óptima (D2) hechos. La
+línea óptima se rueda en el juego con el ajuste por curva (D3): 1:40.447 en seco (V144). Lo que falta y los comandos vigentes están en `docs/PENDIENTE.md`.
 
 ## Reglas
 
@@ -49,7 +48,7 @@ cumple el criterio de volante). Lo que falta y los comandos vigentes están en `
 | `src/informe_linea_optima.py` | Informe HTML de D2: tiempos, planta con el pasillo, `n(s)` y velocidad por nivel de ritmo |
 | `src/informe_lineas_teacher.py` | Informe HTML de las líneas que sigue el teacher (`a1mu9`, `a1mu9b`, `a1mu9c12`...): tiempo previsto, dónde serpentean y una tabla con **todas las sesiones A2.0 a 100 km/h o más** leídas de los logs (se regenera y la sesión nueva aparece sola) |
 | `tests/` | Pruebas con pistas sintéticas y con Sugo |
-| `pistas/sugo_gp/` | `mapa.json`, `observaciones_logs.json`, `ia_ritmo_real.json` y los `*_n.npy` (versionados); `sugo_smooth.json` y `sugo_optima_*.json` (no versionados); `informes/` |
+| `pistas/sugo_gp/` | `mapa.json`, `curvas.json`, `reglaje_vigente.json`, `mapas_curva/` (lo aprendido en cada curva), `observaciones_*.json`, `ia_ritmo_real.json` y los `*_n.npy` (versionados); `sugo_smooth.json` y `sugo_optima_*.json` (no versionados); `informes/` |
 | `coches/formula_rookie/` | `parametros_a1.json`: tablas de aceleración y frenada, retraso del freno |
 
 ### Herramientas de otras carpetas que trabajan con esta

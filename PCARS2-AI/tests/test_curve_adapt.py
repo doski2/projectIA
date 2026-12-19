@@ -280,8 +280,9 @@ def test_a_bad_exit_inherited_from_the_linked_curve_before_costs_nothing_unless_
 def test_a_curve_that_has_just_climbed_pays_for_its_own_bad_exit_even_if_the_linked_one_before_was_bad_too():
     sin_freno = {2: {"pedal": 0.0}}
     ad = _ad(exit_to_lat=True, linked_gap_m=100.0)
-    for lap in range(1, 4):
-        r = _vuelta(ad, lap, frenada=sin_freno)
+    for lap in range(1, 3):
+        _vuelta(ad, lap, frenada=sin_freno)
+    r = _vuelta(ad, 3, frenada=sin_freno)
     assert _dec(r, 2, "lat") == "sube"  # la vuelta 4 es la primera con más `lat` que en la última salida buena
     subido = ad.state[2]["lat"].value
     r = _vuelta(ad, 4, salida={1: MALA, 2: MALA}, frenada=sin_freno)

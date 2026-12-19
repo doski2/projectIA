@@ -98,3 +98,8 @@ En la raíz no se dejan scripts ni archivos sueltos.
 | 19/12/2026 | **Salud.** 929 pruebas en verde (615 + 86 + 152 + 76) y ruff limpio; basedpyright daba 21 errores de tipos en 8 archivos, ninguno un fallo real | Corregidos con anotaciones y comprobaciones, sin `ignore`; basedpyright a 0 |
 | 19/12/2026 | **Sesiones.** La última es del 21/11 (V128, nieve). «Aprender 2» en seco, hecha el mismo día (V129). Sin hacer: banda 110 en nieve | Conducir antes de añadir más |
 | 19/12/2026 | **Datos.** Unos 25 GB fuera de git, 15,5 de ellos en `logs/learning/` | Copia de seguridad sin comprobar |
+| 19/12/2026 (noche) | **Salud.** 954 pruebas en verde (640 + 86 + 152 + 76) y ruff limpio; basedpyright daba 1 aviso en `test_curve_adapt.py` (variable quizá sin asignar) | Corregido sin cambiar lo que comprueba; basedpyright a 0 |
+| 19/12/2026 (noche) | **Sesiones.** Quince en seco el mismo día (V129-V145, sin contar dos anuladas), de 1:43.591 a 1:40.447. Sin hacer: banda 110 en nieve | «Aprender 6» preparada y validada en `PENDIENTE.md` |
+| 19/12/2026 (noche) | **Telemetría.** Último log sin pausas; siempre a 0, las temperaturas izquierda / centro / derecha de las gomas (ya conocido). El resumen marca «revisar» vueltas buenas con la banda en 185 | Apuntado en `PENDIENTE.md`; no afecta a la conducción |
+| 19/12/2026 (noche) | **Orden.** `PENDIENTE.md` con cinco comandos de seco, tres de ellos viejos (banda 155-175); README y PLAN de `circuito_virtual` con el estado del 1/11 | Quedan un comando de aprender y uno de medir; estados al día. Sigue pendiente partir `learn_driver.py` y `environment.py` |
+| 19/12/2026 (noche) | **Datos.** Unos 28 GB fuera de git, 17,6 de ellos en `logs/learning/`; quedan 501 GB libres | Copia de seguridad, sin comprobar |

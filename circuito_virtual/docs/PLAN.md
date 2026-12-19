@@ -4,9 +4,9 @@ Contexto: H56 (el seguimiento de la línea limita a 90 km/h), H59 (el eje delant
 km/h), H61 (la referencia grabada lleva micro-quiebros) y
 las observaciones del usuario del 2026-11-01. Depende de: A1 (modelo del coche) y del solver de A2
 (`perfil_velocidad.py`).
-Estado (2026-11-01): **carpeta aprobada (D25); D0, D1a y D2 hechos; D3 en curso** (la línea óptima ya
-se ha rodado en el juego: gana tiempo pero el seguidor aún no cumple el criterio de volante); D1b, D4 y
-D5 pendientes. Código: `src/perfil_velocidad.py`, `mapa.py`, `linea_suave.py`, `bordes_logs.py`,
+Estado (2026-12-19): **D0, D1 y D2 hechos** (los bordes, de los logs y del vídeo, V105); **D3 en curso**, con
+el ajuste por curva: 1:40.447 en seco (V144); D4 y D5 pendientes. La tabla de abajo cuenta cómo se hizo cada
+paso. Código: `src/perfil_velocidad.py`, `mapa.py`, `linea_suave.py`, `bordes_logs.py`,
 `linea_optima.py`, `ajuste_ia.py`, `extraer_ia.py` y los informes (ver `README.md`). Qué falta y los
 comandos vigentes: `PENDIENTE.md`.
 
