@@ -3,6 +3,8 @@
 Lo más reciente arriba. Historia anterior en `experimental/docs/DIARIO.md`. Las «V» son entradas del
 registro de decisiones (`DECISIONES.md`), no versiones del software.
 
+- **2026-12-19 (mediodía) — «Medir»: base de 1:43.175, siete vueltas en 0,14 s (V132).** Con el mapa de «aprender 3» congelado el coche repite el ritmo vuelta tras vuelta, con un récord de 1:43.124. El lateral real medido en las curvas que están en el tope deja margen, sobre todo en C3, C8, C9 y C12. El usuario confirma los valores de «cota»: 16,5 y 15,5.
+
 - **2026-12-19 (mediodía) — «Aprender 3»: 1:43.152 sin pisar la hierba (V131).** El ajuste con curvas enlazadas frena C5 en cuanto C6 se abre, pierde una décima dos vueltas y la recupera. Récord nuevo y 11 de las 14 curvas en el tope de 14,6: este ajuste ya casi no da más sin subir la cota. Toca «medir» y después «cota».
 
 - **2026-12-19 — «Aprender 2»: 1:43.591, dos salidas en C6 y el ajuste aprende a mirar la curva siguiente (V129-V130).** Primera sesión tras un mes. La de las 08:06 se anula: neumáticos de lluvia en seco por error. La buena, con lisos, baja el récord de 1:44.831 a 1:43.591, pero desde la vuelta 10 el coche se abre en C6 y se sale en la 12 y la 14: el ajuste subía C5, limpia en su zona, y el daño aparecía en la curva siguiente. Nace `--curve-adapt-linked`, que hace pagar a C5 lo que pasa en C6 cuando no se frena en medio. Comprobado repitiendo los logs; queda probarlo con el juego en «aprender 3».
