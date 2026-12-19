@@ -54,6 +54,10 @@ orden de importancia:
 2. `PCARS2-AI/models/` y `PCARS2-AI/data/`: modelos y datos de entrenamiento.
 3. Los vídeos de `video_vuelta/capturas/`.
 
+**Dónde:** `Z:\projectIA_copia` (disco de red), con las mismas carpetas. Con `robocopy` hacen falta `/COPY:DT /DCOPY:D`, porque el
+disco no deja cambiar atributos. Si una copia se corta, el último archivo puede quedar con su tamaño completo y el final a ceros:
+se compara su contenido antes de seguir.
+
 `experimental/data/` guarda los buffers de cada experimento: **`aislado.py` borra el del experimento al lanzarlo de
 nuevo** con el mismo nombre. No se borra ningún log sin mirar antes si lo cita algún `DECISIONES.md`.
 
