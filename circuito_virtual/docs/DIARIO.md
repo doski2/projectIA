@@ -3,6 +3,8 @@
 Lo más reciente arriba. Historia anterior en `experimental/docs/DIARIO.md`. Las «V» son entradas del
 registro de decisiones (`DECISIONES.md`), no versiones del software.
 
+- **2026-12-19 (noche) — Tope a 175 km/h: récord de 1:41.021 (V141).** Otro medio segundo, algo menos de lo que decía el simulador: el coche levanta un poco antes del tope en la recta de meta y sale de C14 con el gas recortado. Frena bien, pero C1 derrapa un poco más en cada vuelta, así que toca «aprender» antes de subir a 185.
+
 - **2026-12-19 (noche) — Tope a 165 km/h: un segundo menos y récord de 1:41.482 (V140).** Con la pista a 13 °C y todo lo demás igual, la media baja de 1:42.6 a 1:41.6, casi lo que decía el simulador. El coche frena bien desde 166 km/h; los discos van 32 °C más calientes. Siguiente, 175, para lo que se ha subido el límite de seguridad de la 4.ª.
 
 - **2026-12-19 (noche) — El tope de 155 km/h cuesta unos 2 segundos por vuelta (V139).** El coche pasa casi un cuarto de la vuelta a medio gas, pegado al tope; el simulador da 1:41.1 con 165 y 1:40.1 con 185. «Medir 5» salió con la pista 5 °C más fría y no sirve para decidir la barra: hay que repetirla. Además, el volante oscila en C2 y C9, y se ajustará cuando las velocidades sean las definitivas.
