@@ -3,6 +3,8 @@
 Lo más reciente arriba. Historia anterior en `experimental/docs/DIARIO.md`. Las «V» son entradas del
 registro de decisiones (`DECISIONES.md`), no versiones del software.
 
+- **2026-12-19 (noche) — Primera vuelta por debajo de 1:41: 1:40.678 (V142).** «Aprender» con el tope en 175 gana 0,2 s de media, sobre todo en C2, C6 y C14. C1 sigue derrapando a la salida si entra demasiado rápida, así que el mapa nuevo la frena un poco. Siguiente, medir ese mapa congelado y luego subir el tope a 185.
+
 - **2026-12-19 (noche) — Tope a 175 km/h: récord de 1:41.021 (V141).** Otro medio segundo, algo menos de lo que decía el simulador: el coche levanta un poco antes del tope en la recta de meta y sale de C14 con el gas recortado. Frena bien, pero C1 derrapa un poco más en cada vuelta, así que toca «aprender» antes de subir a 185.
 
 - **2026-12-19 (noche) — Tope a 165 km/h: un segundo menos y récord de 1:41.482 (V140).** Con la pista a 13 °C y todo lo demás igual, la media baja de 1:42.6 a 1:41.6, casi lo que decía el simulador. El coche frena bien desde 166 km/h; los discos van 32 °C más calientes. Siguiente, 175, para lo que se ha subido el límite de seguridad de la 4.ª.
