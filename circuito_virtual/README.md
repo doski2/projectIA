@@ -25,7 +25,7 @@ cumple el criterio de volante). Lo que falta y los comandos vigentes están en `
    `experimental/common/aislado.py`, que las ejecuta en un entorno aislado; el lanzador del mapeo de
    bordes (D1b) irá en `src/` y solo imprimirá los comandos (V6). El usuario lanza el juego.
 5. **Tests propios** en `circuito_virtual/tests/`, fuera de las suites de `PCARS2-AI` y `experimental`
-   (59 hoy).
+   (86 el 2026-12-19).
 6. **Los números de versión «V»** de los documentos son entradas del registro de decisiones, no
    versiones del software; la versión del software es el commit de git, que cada sesión guarda en la
    cabecera de su log.

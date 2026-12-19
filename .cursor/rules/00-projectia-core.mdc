@@ -9,7 +9,7 @@ Objetivo inmediato: no depender de RL desde cero. Primero enseñar línea, steer
 Ruta objetivo:
 Teaching/Rules → Dataset → Behavior Cloning → PPO/RL → autonomía.
 
-Fuente: telemetría UDP de PCARS2 y la referencia `pcars2_udp_data_reference.md`. No inventar campos.
+Fuente: telemetría UDP de PCARS2 y la referencia `docs/pcars2_udp_data_reference.md`. No inventar campos.
 
 Acciones: throttle, brake, steering. Mantener el contrato de `controller.py`.
 

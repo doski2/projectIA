@@ -3,7 +3,7 @@ pcars2_surface.py
 Enums y helpers de sTerrain / sTyreFlags / sCarFlags (shared memory Type#9–11).
 
 Fuente: SMS shared-memory headers (mismo enum que UDP sTerrain[4] @ offset 140).
-Ver pcars2_udp_data_reference.md sección «Enums de superficie».
+Ver docs/pcars2_udp_data_reference.md sección «Enums de superficie».
 """
 
 from __future__ import annotations

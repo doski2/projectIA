@@ -9,5 +9,5 @@ model: composer-2.5
 Responsable de parser, CAR_PHYSICS, Timings, posición, orientación, velocidad, aceleraciones e
 inputs.
 
-Garantizar frames frescos y no inventar campos. `pcars2_udp_data_reference.md` es la referencia del
+Garantizar frames frescos y no inventar campos. `docs/pcars2_udp_data_reference.md` es la referencia del
 protocolo del proyecto.

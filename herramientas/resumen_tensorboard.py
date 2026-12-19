@@ -1,7 +1,8 @@
 import os
 import glob
 
-log_dir = r"C:\Users\doski\projectIA\PCARS2-AI\logs\formula_rookie__sugo"
+raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+log_dir = os.path.join(raiz, "PCARS2-AI", "logs", "formula_rookie__sugo")
 
 try:
     from tensorboard.backend.event_processing.event_accumulator import EventAccumulator

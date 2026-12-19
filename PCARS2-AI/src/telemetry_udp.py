@@ -3,7 +3,7 @@ telemetry_udp.py
 Parser de paquetes UDP para Project CARS 2.
 
 Protocolo: SMS_UDP_Definitions.hpp  |  Puerto: 5606
-Referencia completa: pcars2_udp_data_reference.md
+Referencia completa: docs/pcars2_udp_data_reference.md
 """
 
 import errno

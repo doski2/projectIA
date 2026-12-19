@@ -50,7 +50,7 @@ Geometría + dinámica básica + intención. Multi-pista con referencia local.
 
 ### Capa 2 — Condiciones que cambian en carrera (prioridad futura)
 
-Disponibles en telemetría UDP (`pcars2_udp_data_reference.md`; enums en `src/pcars2_surface.py`):
+Disponibles en telemetría UDP (`docs/pcars2_udp_data_reference.md`; enums en `src/pcars2_surface.py`):
 
 **Ya en seguridad (F5):** `sTerrain[4]` → `off_surface` en `SafetyMonitor` (complementa CTE).
 
@@ -373,7 +373,7 @@ el pedal menor. Evita que el BC siga aprendiendo el hábito de los datos antiguo
 
 5. **Leer la telemetría de frenos:** añadir `sBrakeTempCelsius[4]` y `sBrakeDamage[4]` a
 
-   `TelemetryFrame` (están en [pcars2_udp_data_reference.md](../../pcars2_udp_data_reference.md))
+   `TelemetryFrame` (están en [docs/pcars2_udp_data_reference.md](../../docs/pcars2_udp_data_reference.md))
    y registrarlos en el log de ticks, para medir el efecto antes y después de los cambios.
 
 **Criterio de «hecho»:** solape inferior al 2 % de los ticks del BC a más de 40 km/h con
@@ -426,4 +426,4 @@ vueltas limpias) antes de abrir condiciones.
 del coche y simulador aprendido, en estudio),
 [CURRICULO_VELOCIDAD.md](CURRICULO_VELOCIDAD.md),
 [VALIDACION_TEACHING_SUGO.md](VALIDACION_TEACHING_SUGO.md), [ENTRENAMIENTO.md](../ENTRENAMIENTO.md),
-[pcars2_udp_data_reference.md](../../pcars2_udp_data_reference.md)
+[docs/pcars2_udp_data_reference.md](../../docs/pcars2_udp_data_reference.md)

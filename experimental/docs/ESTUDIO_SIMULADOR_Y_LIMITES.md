@@ -444,7 +444,7 @@ escalar,
 | `fuel_level`, `brake_bias`, `aero_damage` | Condiciones que cambian los parámetros                            | A, B  |
 | `raw_throttle`, `raw_brake`               | Separar la planta del mando de la del coche                       | B     |
 
-Del paquete 0 **sin parsear** (offsets en `pcars2_udp_data_reference.md`): `sTyreFlags` (rueda en el
+Del paquete 0 **sin parsear** (offsets en `docs/pcars2_udp_data_reference.md`): `sTyreFlags` (rueda en el
 suelo), `sTyreHeightAboveGround`, `sSuspensionVelocity`, `sAirPressure`, `sBrakeTempCelsius`,
 `sEngineTorque`, `sCrashState`. Los más útiles: contacto de ruedas y par motor (A3 de aceleración).
 El paquete 4 (`sGameStateData`: temperatura de pista y ambiente, lluvia, viento) tampoco se parsea;
