@@ -1,6 +1,6 @@
 {
   "_nota": "Reglaje del garaje vigente en Sugo. Lo actualiza el usuario a mano cada vez que cambia algo en el garaje (y la fecha). El ajuste por curva lo guarda en su mapa y lo compara al cargarlo: si difiere, aplica el mapa pero olvida la memoria de niveles malos. Las claves que empiezan por _ no cuentan en la comparación. Fuente: PCARS2-AI/docs/CONFIGURACION_JUEGO.md (capturas 2026-10-25, revisadas 2026-11-11) y V95, V99, V112, V118.",
-  "_fecha": "2026-11-12",
+  "_fecha": "2026-12-19",
   "compuesto": "Lisos",
   "presion_neumaticos_bar": {"delante": 1.25, "detras": 1.15},
   "frenos": {"presion_pct": 90, "reparto_delante_pct": 55},
@@ -11,7 +11,7 @@
     "puntera_deg": {"delante": -0.2, "detras": 0.4},
     "altura_mm": {"delante": 85, "detras": 95},
     "muelle_n_mm": {"delante": 48, "detras": 38},
-    "barra_n_mm": {"delante": 20, "detras": 2}
+    "barra_n_mm": {"delante": 20, "detras": 6}
   },
   "amortiguadores": {
     "tope_mm": {"delante": 20, "detras": 20},

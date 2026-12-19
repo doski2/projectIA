@@ -135,7 +135,7 @@ Coche de fórmula de 4 marchas (`num_gears = 4` en el log) en Sugo. Reglaje **si
 | Ángulo de puntera          | -0,2°        | 0,4°        |
 | Altura de rodaje           | 85 mm        | 95 mm       |
 | Índice de rigidez (muelle) | 48 N/mm      | 38 N/mm     |
-| Barra estabilizadora       | 20 N/mm      | 2 N/mm      |
+| Barra estabilizadora       | 20 N/mm      | 6 N/mm (2 hasta el 2026-12-19) |
 
 ### Amortiguadores
 
