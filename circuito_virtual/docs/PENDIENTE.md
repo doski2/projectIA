@@ -1,6 +1,6 @@
 # Pendiente de circuito_virtual
 
-Estado al **2026-12-19** (V1-V142; última sesión, la del 2026-12-19). Aquí va **solo lo vigente**: qué toca, los comandos
+Estado al **2026-12-19** (V1-V143; última sesión, la del 2026-12-19). Aquí va **solo lo vigente**: qué toca, los comandos
 y las reglas. Cuando algo se termina, sale de aquí: la decisión y sus cifras van a `DECISIONES.md` y la historia a
 `DIARIO.md`.
 
@@ -15,11 +15,11 @@ y las reglas. Cuando algo se termina, sale de aquí: la decisión y sus cifras v
 
 | | Seco | Nieve / mojado |
 | --- | --- | --- |
-| **Mejor vuelta** | **1:40.678** (V142, `20261219T204530Z`, tope 175, barra trasera en 6, pista 13 °C); **base medida: 1:42.215 de media** en 7 vueltas (V135) | **2:13.8** (V128, `20261120T235705Z`), aún bajando ≈ 0,3 s por vuelta |
+| **Mejor vuelta** | **1:40.678** (V142, `20261219T204530Z`, tope 175, barra trasera en 6, pista 13 °C); **base medida: 1:40.815 de media** en 7 vueltas (V143; con la pista a 18 °C, 1:42.215 con el tope en 155, V135) | **2:13.8** (V128, `20261120T235705Z`), aún bajando ≈ 0,3 s por vuelta |
 | **Receta** | Banda 175 (V141; 155 hasta V139), 4.ª marcha, cambio a 7400 rpm, preview 0,5, `k_heading` 1,0, `--curve-adapt --curve-adapt-linked` | Banda 110, lateral base 5, frenada 5, círculos 6 / 7, neumáticos de lluvia, `--curve-adapt` |
-| **Mapa de partida** (`pistas/sugo_gp/mapas_curva/`) | Barra en 6: `seco_b175_pv05_t13_medir6.json` con la pista a 13 °C (sin medir, V142) y `seco_b155_pv05_t18_medir5.json` con 18 °C. Barra en 2: `seco_b155_pv05_t18_medir4.json` (medido en V135) | `nieve_b110_t13.json` |
+| **Mapa de partida** (`pistas/sugo_gp/mapas_curva/`) | Barra en 6: `seco_b175_pv05_t13_medir6.json` con la pista a 13 °C (medido en V143) y `seco_b155_pv05_t18_medir5.json` con 18 °C. Barra en 2: `seco_b155_pv05_t18_medir4.json` (medido en V135) | `nieve_b110_t13.json` |
 | **Condiciones** | Pista 18 °C, ambiente 10 °C, nublado, viento 0 | Pista 13 °C, ambiente 10 °C, `rain` 91-102 |
-| **Siguiente** | «medir 6» con el tope en 175 (pista 13 °C); repetir «medir 5» cuando haya 18 / 10 °C | Banda 110 otra vez |
+| **Siguiente** | «tope 185» (pista 13 °C); repetir «medir 5» cuando haya 18 / 10 °C | Banda 110 otra vez |
 
 - **Línea de referencia:** `sugo_optima_a1mu9c12d11.json` (V105), con el pasillo medido por vídeo.
 - **Ajuste por curva** (`curve_adapt.py`, V124): tres canales por curva en valores absolutos, `lat` (límite lateral), `exit`
@@ -42,11 +42,10 @@ algo, se actualiza ese archivo. Anotar pista y ambiente, `git status` limpio y C
 
 ### En seco, por orden
 
-1. **«Medir 6»**, 8 vueltas con `seco_b175_pv05_t13_medir6.json` congelado, el tope en 175 y la barra en 6. Base: media de
-   1:40.885 en V142, con la pista a 13 °C y el ambiente a 8 °C (se compara solo si está parecida). Vale si la media baja de
-   1:40.89 sin salidas y C1 y C2 derivan menos de 5,5° a la salida. **Usuario delante y Ctrl+C.**
-
-   Después, **«tope 185»** con el mismo mapa: antes hay que subir el techo de la 4.ª en `ident_maneuver.py` (hoy 175).
+1. **«Tope 185»**, 8 vueltas con `seco_b175_pv05_t13_medir6.json` congelado y la barra en 6. Base: media de 1:40.815 en V143,
+   con la pista a 13 °C y el ambiente a 8 °C (se compara solo si está parecida). Se esperan ≈ 0,3 s menos. **Usuario delante y
+   Ctrl+C:** se miran las frenadas de C1 y C9, la deriva de C1 (5,5° con 175; si pasa de 6°, se baja su `lat`), los discos
+   (475 °C con 175) y el daño de motor.
 2. **Repetir «medir 5»**, 8 vueltas, cuando la pista esté a 18 °C y el ambiente a 10 °C (la temperatura va en tiempo real).
    Frente a V135: media de 1:42.198 con el cálculo de pausas de V137-V139. La barra se queda en 6 si la media baja de 1:42.10
    sin salidas; si no, vuelve a 2 (garaje y `reglaje_vigente.json`). Si lo ganado está solo en C5-C6, medir `medir5` también con
@@ -89,10 +88,10 @@ C:\Users\doski\projectIA\.venv\Scripts\python.exe C:\Users\doski\projectIA\exper
 C:\Users\doski\projectIA\.venv\Scripts\python.exe C:\Users\doski\projectIA\experimental\common\aislado.py --teacher-only --speed-band 175 --max-gear 4 --upshift-rpm 7400 --lat-accel-limit 9.5 --steer-ff-gain 0.003 --steer-ff-v0-kmh 0 --steer-ff-cap-kmh 100 --steer-preview-s 0.5 --steer-slip-gain 8 --lat-gain-v0-kmh 70 --steer-heading-gain 1.0 --throttle-max 1.0 --brake-decel-straight 11 --brake-overspeed-straight-ms 2.5 --brake-slip-limit 0.25 --brake-slip-hold 0.85 --pedal-technique --brake-profile --brake-circle 10 --exit-circle 18 --profile-peak-min-m 60 --profile-peak-min-kmh 8 --curve-adapt --curve-adapt-linked --curve-adapt-pause-severe --curve-adapt-exit-to-lat --curve-adapt-lat-high-up 0.02 --curve-adapt-load C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\mapas_curva\seco_b155_pv05_t18_medir5.json --curve-adapt-max lat=16.5 --curve-adapt-lat-real-max 15.5 --curve-adapt-save C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\mapas_curva\seco_b175_pv05_t13_aprende5.json --reference C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\sugo_optima_a1mu9c12d11.json --experiment a2_optA1mu9c12_175_g4_up7400_lat95_slip8_v70_ff0_cap100_pv05_kh10_gas1_fr11_perfil_c10_slip_exit18_curva_tope175_aprende5_barra6_165_real155_paso2_salidalat_dif60_frenos55_comb12_refd11_l14 --laps 14
 ```
 
-**«medir 6»** (seco, la próxima sesión; es también la plantilla para medir otro tope: se cambian `--speed-band` y el nombre):
+**«tope 185»** (seco, la próxima sesión; «medir 6», V143, es igual con 175 en `--speed-band` y en el nombre):
 
 ```text
-C:\Users\doski\projectIA\.venv\Scripts\python.exe C:\Users\doski\projectIA\experimental\common\aislado.py --teacher-only --speed-band 175 --max-gear 4 --upshift-rpm 7400 --lat-accel-limit 9.5 --steer-ff-gain 0.003 --steer-ff-v0-kmh 0 --steer-ff-cap-kmh 100 --steer-preview-s 0.5 --steer-slip-gain 8 --lat-gain-v0-kmh 70 --steer-heading-gain 1.0 --throttle-max 1.0 --brake-decel-straight 11 --brake-overspeed-straight-ms 2.5 --brake-slip-limit 0.25 --brake-slip-hold 0.85 --pedal-technique --brake-profile --brake-circle 10 --exit-circle 18 --profile-peak-min-m 60 --profile-peak-min-kmh 8 --curve-adapt --curve-adapt-fixed --curve-adapt-load C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\mapas_curva\seco_b175_pv05_t13_medir6.json --curve-adapt-max lat=16.5 --reference C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\sugo_optima_a1mu9c12d11.json --experiment a2_optA1mu9c12_175_g4_up7400_lat95_slip8_v70_ff0_cap100_pv05_kh10_gas1_fr11_perfil_c10_slip_exit18_curva_tope175_mide6_barra6_cota165_dif60_frenos55_comb12_refd11_l8 --laps 8
+C:\Users\doski\projectIA\.venv\Scripts\python.exe C:\Users\doski\projectIA\experimental\common\aislado.py --teacher-only --speed-band 185 --max-gear 4 --upshift-rpm 7400 --lat-accel-limit 9.5 --steer-ff-gain 0.003 --steer-ff-v0-kmh 0 --steer-ff-cap-kmh 100 --steer-preview-s 0.5 --steer-slip-gain 8 --lat-gain-v0-kmh 70 --steer-heading-gain 1.0 --throttle-max 1.0 --brake-decel-straight 11 --brake-overspeed-straight-ms 2.5 --brake-slip-limit 0.25 --brake-slip-hold 0.85 --pedal-technique --brake-profile --brake-circle 10 --exit-circle 18 --profile-peak-min-m 60 --profile-peak-min-kmh 8 --curve-adapt --curve-adapt-fixed --curve-adapt-load C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\mapas_curva\seco_b175_pv05_t13_medir6.json --curve-adapt-max lat=16.5 --reference C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\sugo_optima_a1mu9c12d11.json --experiment a2_optA1mu9c12_185_g4_up7400_lat95_slip8_v70_ff0_cap100_pv05_kh10_gas1_fr11_perfil_c10_slip_exit18_curva_tope185_mide6_barra6_cota165_dif60_frenos55_comb12_refd11_l8 --laps 8
 ```
 
 **«aprender»** (seco; hecha en V138 con la barra en 6, es la plantilla para aprender tras un cambio de reglaje):
@@ -160,7 +159,7 @@ C:\Users\doski\projectIA\.venv\Scripts\python.exe C:\Users\doski\projectIA\circu
 
 | Opción | Valor | Qué hace | Decisión |
 | --- | --- | --- | --- |
-| `--speed-band` | 175 | Velocidad máxima que pide el teacher; es también el máximo que admite el programa con la 4.ª | V114, V140, V141 |
+| `--speed-band` | 175 | Velocidad máxima que pide el teacher; el programa admite hasta 185 con la 4.ª | V114, V140, V141, V143 |
 | `--max-gear` | 4 | Marcha más alta a la que sube el cambio. El juego baja de 4.ª a 3.ª a ≈ 140 km/h | V113, V114 |
 | `--upshift-rpm` | 7400 | Rpm a las que sube de marcha (0 = producción, ≈ 6600) | V115, V116 |
 | `--lat-accel-limit` | 9,5 | Límite lateral base; el canal `lat` lo sube por curva | V76, V124 |
