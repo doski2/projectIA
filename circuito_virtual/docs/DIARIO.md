@@ -3,6 +3,8 @@
 Lo más reciente arriba. Historia anterior en `experimental/docs/DIARIO.md`. Las «V» son entradas del
 registro de decisiones (`DECISIONES.md`), no versiones del software.
 
+- **2026-12-24 (noche) — «Medir 8»: C1 no era la culpable (V150).** C2 se sigue abriendo, aunque esta vez sin pisar hierba (media 1:40.570). Lo que se repite en cuatro sesiones es que, cuanto menos derrapa el coche al salir de C1, más se abre en C2. Se suaviza C2 en el mapa y se deja de perseguir centésimas en Sugo. Listos el lector de clima y rivales y la opción para no recortar el mapa por temperatura. Siguiente, medir a la IA en un entrenamiento.
+
 - **2026-12-24 (noche) — «Medir 7»: algo más rápido, pero C2 se abre (V149).** La media baja 0,09 s, a 1:40.516, y sin tope de velocidad la frenada de C9 va bien (190 km/h). Pero en C2 el coche se abre en todas las vueltas y en la última pisa la hierba. Parece culpa del cambio en C1, la curva anterior, así que C1 vuelve a sus valores de antes. Siguiente, «medir 8».
 
 - **2026-12-24 (noche) — «Aprender 6»: récord de 1:40.382, pero el mapa ya no da más (V148).** El récord llega en la vuelta 4, con las primeras subidas; después el ajuste se pasa del límite en cinco curvas y la media queda igual que antes. En C2 el coche pisa la hierba con dos ruedas. Se monta a mano un mapa con lo que rodó bien y, por decisión del usuario, se quita el tope de velocidad: el coche no pasará de unos 200 km/h. Siguiente, «medir 7».

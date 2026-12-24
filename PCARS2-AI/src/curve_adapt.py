@@ -140,6 +140,7 @@ class CurveAdaptConfig:
     track_dead_c: float = 4.0
     track_span_c: float = 11.0
     climb_min_factor: float = 0.5
+    cond_trim: bool = True  # recorta el mapa cargado según la diferencia de temperatura; False (`--curve-adapt-no-cond-trim`) = tal cual. Lluvia y compuesto se miran siempre
     forget_mismatch: float = 0.3  # con un desajuste mayor, la memoria de los niveles malos no vale
 
 
@@ -789,16 +790,17 @@ class CurveAdapter:
         self.mismatch = max(g_track, g_tyre)
         setup_differs = bool(saved_setup) and bool(self.setup) and setup_key(saved_setup) != setup_key(self.setup)
         keep_memory = self.mismatch <= cfg.forget_mismatch and not setup_differs
+        trim = self.mismatch if cfg.cond_trim else 0.0
         for z in self.zones:
             for ch, (v, last_bad) in vals.get(z.id, {}).items():
                 base = self.bases[ch]
-                v = base + (v - base) * (1.0 - self.mismatch) if v > base else v  # solo puede frenar, nunca acelerar
+                v = base + (v - base) * (1.0 - trim) if v > base else v  # solo puede frenar, nunca acelerar
                 st = self.state[z.id][ch]
                 st.value = self._clip(ch, v)
                 st.last_bad = last_bad if keep_memory else None
         if free_ratio:
             self.free.prior = float(free_ratio)
-        return {"applied": True, "mismatch": round(self.mismatch, 2), "mismatch_track": round(g_track, 2), "mismatch_tyre": round(g_tyre, 2),
+        return {"applied": True, "recorte": round(trim, 2), "mismatch": round(self.mismatch, 2), "mismatch_track": round(g_track, 2), "mismatch_tyre": round(g_tyre, 2),
                 "memoria": keep_memory, "reglaje_distinto": setup_differs, "valores": {ch: self.values(ch) for ch in self.channels}}
 
     def _lap_mismatch(self, lap: int, tyre: Optional[float]) -> float:

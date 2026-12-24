@@ -1,6 +1,6 @@
 # Pendiente de circuito_virtual
 
-Estado al **2026-12-24** (V1-V149; última sesión, la del 2026-12-24). Aquí va **solo lo vigente**: qué toca, los comandos
+Estado al **2026-12-24** (V1-V150; última sesión, la del 2026-12-24). Aquí va **solo lo vigente**: qué toca, los comandos
 y las reglas. Cuando algo se termina, sale de aquí: la decisión y sus cifras van a `DECISIONES.md` y la historia a
 `DIARIO.md`.
 
@@ -17,9 +17,9 @@ y las reglas. Cuando algo se termina, sale de aquí: la decisión y sus cifras v
 | --- | --- | --- |
 | **Mejor vuelta** | **1:40.382** (V148, `20261224T174349Z`, tope 185, barra trasera en 2, pista 13 °C); **base medida, con la barra en 2: 1:40.608 de media** en 7 vueltas (V145; con la pista a 18 °C, 1:42.215 con el tope en 155, V135) | **2:13.8** (V128, `20261120T235705Z`), aún bajando ≈ 0,3 s por vuelta |
 | **Receta** | Banda 210, sin tope en la práctica (V149; 185 en V144-V148), 4.ª marcha, cambio a 7400 rpm, preview 0,5, `k_heading` 1,0, `--curve-adapt --curve-adapt-linked` | Banda 110, lateral base 5, frenada 5, círculos 6 / 7, neumáticos de lluvia, `--curve-adapt` |
-| **Mapa de partida** (`pistas/sugo_gp/mapas_curva/`) | `seco_b210_pv05_t13_medir8.json` (pista a 13 °C; montado en V149, por medir). El último medido es `seco_b175_pv05_t13_medir6.json` (V143-V145). Con 18 °C, el último medido es `seco_b155_pv05_t18_medir4.json` (V135) | `nieve_b110_t13.json` |
-| **Condiciones** | Pista 13 °C, ambiente 8 °C, viento 0 (V139-V149) | Pista 13 °C, ambiente 10 °C, `rain` 91-102 |
-| **Siguiente** | «medir 8»: C1 como antes, para que C2 no se abra | Banda 110 otra vez |
+| **Mapa de partida** (`pistas/sugo_gp/mapas_curva/`) | `seco_b210_pv05_t13_medir9.json` (pista a 13 °C; montado en V150, por comprobar). El último medido es `seco_b175_pv05_t13_medir6.json` (V143-V145). Con 18 °C, el último medido es `seco_b155_pv05_t18_medir4.json` (V135) | `nieve_b110_t13.json` |
+| **Condiciones** | Pista 13 °C, ambiente 8 °C, viento 0 (V139-V150) | Pista 13 °C, ambiente 10 °C, `rain` 91-102 |
+| **Siguiente** | Medir el clima y a la IA en un entrenamiento, sin conducir | Banda 110 otra vez |
 
 - **Línea de referencia:** `sugo_optima_a1mu9c12d11.json` (V105), con el pasillo medido por vídeo.
 - **Ajuste por curva** (`curve_adapt.py`, V124): tres canales por curva en valores absolutos, `lat` (límite lateral), `exit`
@@ -42,10 +42,10 @@ algo, se actualiza ese archivo. Anotar pista y ambiente, `git status` limpio y C
 
 ### En seco, por orden
 
-1. **«Medir 8»**, 8 vueltas con `seco_b210_pv05_t13_medir8.json` congelado: `medir7` con C1 otra vez en 14,0 / 17,711 (V149). Pista a
-   13 °C y ambiente a 8 °C para comparar con V149 (1:40.516) y V145 (1:40.608). **Vale si** C2 se queda por debajo de 2,3 m y 5,5° en
-   todas las vueltas, sin pisar hierba y con la media en 1:40.55 o menos. Si C2 sigue abriéndose, su `exit` baja a 18,05.
-   **Usuario delante y Ctrl+C:** vigilar C2.
+1. **Medir el clima y a la IA** (V150): un entrenamiento con rivales, con la dificultad del campeonato, y `registro_clima.py` abierto. El
+   programa no conduce. **Se comprueba** que las mejores vueltas del resumen coinciden con la tabla del juego y que llegan las posiciones
+   de los rivales. Repetir en otro evento del campeonato para saber qué climas salen.
+   **`medir9`** (C2 en 14,6 / 18,055) se comprueba en la próxima sesión de Sugo: vale si C2 no pasa de 2,3 m ni de 5,5° en ninguna vuelta.
 2. **No repetir «aprender» con este reglaje:** el mapa ya casi no da tiempo (V148).
 3. **Umbrales provisionales** del ajuste: fijarlos con lo visto (la deriva ya roza 5,5°) y, si hace falta, pasos más finos
    de `exit` y `brake` cerca del límite.
@@ -65,9 +65,11 @@ llega a 4,1° (V128).
 
 ### Por decidir con el usuario
 
-- **Paso al campeonato** (propuesto el 2026-12-24, sin aprobar): medir el ritmo de la IA y ver si el UDP trae la posición de cada
+- **Paso al campeonato** (propuesto el 2026-12-24; el usuario quiere avanzar): medir el ritmo de la IA y ver si el UDP trae la posición de cada
   rival → ensayar la clasificación (boxes, vuelta rápida, tráfico) → segunda pista → carrera. Faltan del usuario el campeonato (coche
   y pistas) y la dificultad de la IA. La única referencia de la IA en Sugo es 1:37.7-1:38.3 (V11), sin dificultad anotada.
+- **Clima en marcha:** el tiempo es variable, con valores predefinidos del juego (usuario, 2026-12-24). Falta que el programa cambie los límites
+  durante la sesión, primero con la lluvia, y elija el mapa más parecido. Para calor: probar con `--curve-adapt-no-cond-trim`, usuario delante.
 - Las tres preguntas del § 4 de `DISENO_STEER_ADAPT.md`.
 - Si `observaciones_pasillo_d11.json` sustituye a `observaciones_logs.json`: recomendado que sí, sin prisa.
 
@@ -76,17 +78,23 @@ llega a 4,1° (V128).
 Los lanza el usuario, con el juego delante y Ctrl+C si el coche oscila o se sale. Una sesión nueva cambia **una** opción y el
 nombre del experimento. Antes de dar por bueno un comando: `experimental/common/validar_comando.py <archivo con el comando>`.
 
+**Clima y rivales** (solo escucha, en cualquier pista; Ctrl+C para terminar y ver el resumen):
+
+```text
+C:\Users\doski\projectIA\.venv\Scripts\python.exe C:\Users\doski\projectIA\experimental\common\registro_clima.py --nombre entreno1
+```
+
 **«aprender 6»** (seco; hecho en V148, es la plantilla para aprender: se cambian el mapa de partida, el de salida, la banda y el nombre):
 
 ```text
 C:\Users\doski\projectIA\.venv\Scripts\python.exe C:\Users\doski\projectIA\experimental\common\aislado.py --teacher-only --speed-band 185 --max-gear 4 --upshift-rpm 7400 --lat-accel-limit 9.5 --steer-ff-gain 0.003 --steer-ff-v0-kmh 0 --steer-ff-cap-kmh 100 --steer-preview-s 0.5 --steer-slip-gain 8 --lat-gain-v0-kmh 70 --steer-heading-gain 1.0 --throttle-max 1.0 --brake-decel-straight 11 --brake-overspeed-straight-ms 2.5 --brake-slip-limit 0.25 --brake-slip-hold 0.85 --pedal-technique --brake-profile --brake-circle 10 --exit-circle 18 --profile-peak-min-m 60 --profile-peak-min-kmh 8 --curve-adapt --curve-adapt-linked --curve-adapt-pause-severe --curve-adapt-exit-to-lat --curve-adapt-lat-high-up 0.02 --curve-adapt-load C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\mapas_curva\seco_b175_pv05_t13_medir6.json --curve-adapt-max lat=16.5 --curve-adapt-lat-real-max 15.5 --curve-adapt-save C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\mapas_curva\seco_b185_pv05_t13_aprende6.json --reference C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\sugo_optima_a1mu9c12d11.json --experiment a2_optA1mu9c12_185_g4_up7400_lat95_slip8_v70_ff0_cap100_pv05_kh10_gas1_fr11_perfil_c10_slip_exit18_curva_tope185_aprende6_barra2_165_real155_paso2_salidalat_dif60_frenos55_comb12_refd11_l14 --laps 14
 ```
 
-**«medir 8»** (seco, la próxima sesión; es la plantilla para medir otro mapa: se cambian `--curve-adapt-load` y el nombre; sin
+**«medir 9»** (seco, por lanzar; es la plantilla para medir otro mapa: se cambian `--curve-adapt-load` y el nombre; sin
 `--curve-adapt-max lat=16.5` el mapa se recorta a 14,6 sin avisar):
 
 ```text
-C:\Users\doski\projectIA\.venv\Scripts\python.exe C:\Users\doski\projectIA\experimental\common\aislado.py --teacher-only --speed-band 210 --max-gear 4 --upshift-rpm 7400 --lat-accel-limit 9.5 --steer-ff-gain 0.003 --steer-ff-v0-kmh 0 --steer-ff-cap-kmh 100 --steer-preview-s 0.5 --steer-slip-gain 8 --lat-gain-v0-kmh 70 --steer-heading-gain 1.0 --throttle-max 1.0 --brake-decel-straight 11 --brake-overspeed-straight-ms 2.5 --brake-slip-limit 0.25 --brake-slip-hold 0.85 --pedal-technique --brake-profile --brake-circle 10 --exit-circle 18 --profile-peak-min-m 60 --profile-peak-min-kmh 8 --curve-adapt --curve-adapt-fixed --curve-adapt-load C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\mapas_curva\seco_b210_pv05_t13_medir8.json --curve-adapt-max lat=16.5 --reference C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\sugo_optima_a1mu9c12d11.json --experiment a2_optA1mu9c12_210_g4_up7400_lat95_slip8_v70_ff0_cap100_pv05_kh10_gas1_fr11_perfil_c10_slip_exit18_curva_sintope_mide8_barra2_cota165_dif60_frenos55_comb12_refd11_l8 --laps 8
+C:\Users\doski\projectIA\.venv\Scripts\python.exe C:\Users\doski\projectIA\experimental\common\aislado.py --teacher-only --speed-band 210 --max-gear 4 --upshift-rpm 7400 --lat-accel-limit 9.5 --steer-ff-gain 0.003 --steer-ff-v0-kmh 0 --steer-ff-cap-kmh 100 --steer-preview-s 0.5 --steer-slip-gain 8 --lat-gain-v0-kmh 70 --steer-heading-gain 1.0 --throttle-max 1.0 --brake-decel-straight 11 --brake-overspeed-straight-ms 2.5 --brake-slip-limit 0.25 --brake-slip-hold 0.85 --pedal-technique --brake-profile --brake-circle 10 --exit-circle 18 --profile-peak-min-m 60 --profile-peak-min-kmh 8 --curve-adapt --curve-adapt-fixed --curve-adapt-load C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\mapas_curva\seco_b210_pv05_t13_medir9.json --curve-adapt-max lat=16.5 --reference C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\sugo_optima_a1mu9c12d11.json --experiment a2_optA1mu9c12_210_g4_up7400_lat95_slip8_v70_ff0_cap100_pv05_kh10_gas1_fr11_perfil_c10_slip_exit18_curva_sintope_mide9_barra2_cota165_dif60_frenos55_comb12_refd11_l8 --laps 8
 ```
 
 **Nieve o lluvia, banda 110:**

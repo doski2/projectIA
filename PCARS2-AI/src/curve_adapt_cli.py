@@ -7,6 +7,7 @@ y `--curve-adapt-linked` (los síntomas de una curva enlazada cuentan también p
 Para buscar el límite con cuidado, también apagados por defecto: `--curve-adapt-pause-severe` (tras una vuelta con algo «grave» no sube nada) y
 `--curve-adapt-lat-high-up 0.02` (paso del canal lat a partir de 14,6 m/s²).
 `--curve-adapt-exit-to-lat` (si la salida sigue mala después de bajar `exit`, baja `lat`; apagado por defecto).
+`--curve-adapt-no-cond-trim` (el mapa cargado no se recorta aunque la pista o las gomas estén a otra temperatura; con lluvia u otro compuesto se sigue ignorando).
 
 Las de antes (`--lat-adapt*`, `--exit-adapt*`, `--brake-adapt*`) siguen valiendo como alias con el mismo efecto: cada una activa su canal, su `-load` carga el mapa de
 formato 1 en ese canal, su `-fixed` congela ese canal, y la cota máxima sale como antes (lateral: el menor de `--lat-adapt-cap` y base × `--lat-adapt-max-scale`;
@@ -43,6 +44,8 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     g.add_argument("--curve-adapt-lat-high-up", type=float, default=0.0, help="Paso de subida del canal lat a partir de 14,6 m/s², p. ej. 0.02 (0 = el de siempre, 0.04).")
     g.add_argument("--curve-adapt-exit-to-lat", action="store_true",
                    help="Si la salida de una curva sigue mala (|CTE|, deriva, ruedas fuera) después de bajar exit, baja lat y exit recupera su valor.")
+    g.add_argument("--curve-adapt-no-cond-trim", action="store_true",
+                   help="Con --curve-adapt-load: no recorta el mapa por la diferencia de temperatura (pista o gomas). Para probarlo con el usuario delante.")
     # alias de las opciones de antes
     g.add_argument("--lat-adapt", action="store_true", help="Alias: --curve-adapt con el canal lat.")
     g.add_argument("--lat-adapt-max-scale", type=float, default=DEFAULT_SCALE["lat"], help="Alias: cota del canal lat = base × esto (sin pasar de --lat-adapt-cap).")
@@ -125,12 +128,15 @@ def build(args: Any, reference: str, track_length: float) -> Optional["CurveRunt
                 raise SystemExit(f"--curve-adapt-lat-high-up necesita el canal lat y un paso entre 0 y {cfg.up:g}")
             cfg.lat_high_up = high_up
         cfg.learn = not getattr(args, "curve_adapt_fixed", False)
+        cfg.cond_trim = not getattr(args, "curve_adapt_no_cond_trim", False)
         for item in getattr(args, "curve_adapt_load", []) or []:
             ch, sep, path = str(item).partition("=")
             loads.append((ch.strip(), path) if sep and ch.strip() in CHANNELS else (None, str(item)))
         save = str(getattr(args, "curve_adapt_save", "") or "")
         if not cfg.learn and not loads:
             raise SystemExit("--curve-adapt-fixed necesita --curve-adapt-load")
+        if not cfg.cond_trim and not loads:
+            raise SystemExit("--curve-adapt-no-cond-trim necesita --curve-adapt-load")
     else:
         channels = old
         fixed = []
@@ -177,7 +183,7 @@ def build(args: Any, reference: str, track_length: float) -> Optional["CurveRunt
           + " | cotas " + " ".join(f"{ch}={cfg.minima[ch]:g}-{cfg.maxima[ch]:g}" for ch in adapter.channels) + " m/s²"
           + (f" | lateral real hasta {cfg.lat_real_max:g}" if cfg.lat_real_max else "") + (" | curvas enlazadas" if cfg.linked else "")
           + (" | pausa tras grave" if cfg.pause_severe else "") + (f" | paso lat {cfg.lat_high_up:g} desde {cfg.lat_high_from:g}" if cfg.lat_high_up else "")
-          + (" | salida mala a lat" if cfg.exit_to_lat else ""))
+          + (" | salida mala a lat" if cfg.exit_to_lat else "") + ("" if cfg.cond_trim else " | SIN recorte por temperatura"))
     return CurveRuntime(adapter, save, str(getattr(args, "experiment", "") or ""), int(track_length),
                         setup_path=Path(reference).with_name("reglaje_vigente.json"))
 

@@ -72,6 +72,29 @@ def test_new_options_channels_maps_and_maxima(tmp_path):
     assert rt.adapter.values("lat")[1] == pytest.approx(10.45)
 
 
+def test_no_cond_trim_keeps_the_map_with_another_temperature_but_not_with_rain(tmp_path):
+    lat = tmp_path / "lat.json"
+    data = json.loads(Path(_v1(tmp_path, "lat.json", 9.5, [1.4, 1.0])).read_text(encoding="utf-8"))
+    data["conditions"] = {"rain": 0, "track_c": 13, "tyre_start_c": 85.0}
+    lat.write_text(json.dumps(data), encoding="utf-8")
+    hot = {"rain": 0, "track_c": 30, "tyre_start_c": 85.0}
+
+    def start(cond, *extra):
+        args, ref = _parse(tmp_path, *RECETA, "--curve-adapt", "--curve-adapt-only", "lat", "--curve-adapt-load", f"lat={lat}", *extra)
+        rt = cli.build(args, ref, 3500.0)
+        assert rt is not None
+        info = rt.adapter.start(cond)
+        assert info is not None
+        return info, rt.adapter.values("lat")[1]
+
+    info, v = start(hot)
+    assert info["recorte"] == info["mismatch"] == 1.0 and v == pytest.approx(9.5)  # por defecto, como siempre
+    info, v = start(hot, "--curve-adapt-no-cond-trim")
+    assert info["recorte"] == 0.0 and info["mismatch"] == 1.0 and v == pytest.approx(13.3)
+    info, v = start({**hot, "rain": 120}, "--curve-adapt-no-cond-trim")
+    assert not info["applied"] and v == pytest.approx(9.5)
+
+
 def test_real_lateral_ceiling_option_and_the_lateral_goes_into_the_tick(tmp_path):
     args, ref = _parse(tmp_path, *RECETA, "--curve-adapt", "--curve-adapt-only", "lat", "--curve-adapt-lat-real-max", "15.5")
     rt = cli.build(args, ref, 3500.0)
@@ -91,6 +114,7 @@ def test_real_lateral_ceiling_option_and_the_lateral_goes_into_the_tick(tmp_path
     (("--curve-adapt", "--lat-adapt"), "no se mezcla"),
     (("--curve-adapt", "--curve-adapt-only", "gas"), "desconocidos"),
     (("--curve-adapt", "--curve-adapt-fixed"), "necesita --curve-adapt-load"),
+    (("--curve-adapt", "--curve-adapt-only", "lat", "--curve-adapt-no-cond-trim"), "necesita --curve-adapt-load"),
     (("--lat-adapt", "--lat-adapt-fixed"), "necesita --lat-adapt-load"),
     (("--exit-adapt",), "--pedal-technique"),
     (("--brake-adapt", "--pedal-technique"), "--brake-profile"),

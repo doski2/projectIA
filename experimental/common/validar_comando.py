@@ -50,6 +50,8 @@ def main() -> int:
         problems.append("--curve-adapt con sus alias")
     if a.curve_adapt_fixed and a.curve_adapt_save:
         problems.append("--curve-adapt-fixed con --curve-adapt-save")
+    if a.curve_adapt_no_cond_trim and not a.curve_adapt_load:
+        problems.append("--curve-adapt-no-cond-trim sin --curve-adapt-load")
     if a.curve_adapt_lat_real_max and not 8.0 <= a.curve_adapt_lat_real_max <= 20.0:
         problems.append("--curve-adapt-lat-real-max fuera de 8-20")
     err = aislado.a2_error(a.ident, a.max_gear, a.lat_accel_limit, a.teacher_only, a.experiment, a.speed_band, aislado.ident_max_cap_kmh(a.max_gear))
