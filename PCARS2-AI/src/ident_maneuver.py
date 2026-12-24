@@ -27,8 +27,8 @@ IDLE, ACTIVE = "idle", "active"
 # yaw: H50, casi un trompo a 130 km/h. No se sube de aquí hasta que haya cambio de 3ª y 4ª probado.
 MAX_CAP_KMH = 115.0
 # Con el cambio automático permitido hasta una marcha mayor (`--max-gear`, X24) el techo sube por escalones; solo tras validar el anterior en el juego.
-# 4ª: 175 km/h rodados limpios en vuelta completa (V141-V143); a 185 va a ≈ 6900 rpm, lejos del corte (≈ 7750).
-MAX_CAP_BY_MAX_GEAR = {2: MAX_CAP_KMH, 3: 150.0, 4: 185.0}
+# 4ª: 185 km/h rodados limpios en vuelta completa (V144-V148). 210 es donde corta el motor en 4ª (≈ 7750 rpm): en Sugo el coche no llega (V148).
+MAX_CAP_BY_MAX_GEAR = {2: MAX_CAP_KMH, 3: 150.0, 4: 210.0}
 
 
 def max_cap_kmh(max_gear: int) -> float:
