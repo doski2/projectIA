@@ -3,6 +3,8 @@
 Lo más reciente arriba. Historia anterior en `experimental/docs/DIARIO.md`. Las «V» son entradas del
 registro de decisiones (`DECISIONES.md`), no versiones del software.
 
+- **2026-12-24 — Por qué oscila el volante en C2 y C9 (V146, sin juego).** Es sobre todo el contravolante por deriva: a las velocidades de ahora el coche pasa de 3° en casi cualquier curva rápida, el teacher quita volante de golpe, la deriva baja y vuelta a empezar, cada 0,8-0,9 s. La ganancia de 8 se eligió con vueltas de 1:51. En simulación, bajarla a 5 calma el volante sin perder el coche. Siguiente, probarlo con el juego antes de «aprender 6», para no aprender el mapa dos veces.
+
 - **2026-12-19 (noche) — La barra trasera se queda en 2 (V145).** En tiempo empata con la de 6 (1:40.608 frente a 1:40.571 de media) y el coche derrapa menos en casi todas las curvas, sobre todo a la salida de C1. Siguiente, otro día: «aprender» con la barra en 2 y el tope en 185. Hecha también la revisión general de mantenimiento.
 
 - **2026-12-19 (noche) — Tope a 185 km/h: récord de 1:40.447 (V144).** Un cuarto de segundo menos de media, casi todo en las frenadas de C9 y C1. El tope se queda ahí: subirlo más casi no daría tiempo. C1 vuelve a derrapar algo más a la salida (5,9°). Siguiente, la misma sesión con la barra trasera en 2, para decidir por fin cuál se queda.

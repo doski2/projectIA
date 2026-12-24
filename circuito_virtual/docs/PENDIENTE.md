@@ -1,6 +1,6 @@
 # Pendiente de circuito_virtual
 
-Estado al **2026-12-19** (V1-V145; última sesión, la del 2026-12-19). Aquí va **solo lo vigente**: qué toca, los comandos
+Estado al **2026-12-24** (V1-V146; última sesión, la del 2026-12-19). Aquí va **solo lo vigente**: qué toca, los comandos
 y las reglas. Cuando algo se termina, sale de aquí: la decisión y sus cifras van a `DECISIONES.md` y la historia a
 `DIARIO.md`.
 
@@ -19,7 +19,7 @@ y las reglas. Cuando algo se termina, sale de aquí: la decisión y sus cifras v
 | **Receta** | Banda 185 (V144; 155 hasta V139), 4.ª marcha, cambio a 7400 rpm, preview 0,5, `k_heading` 1,0, `--curve-adapt --curve-adapt-linked` | Banda 110, lateral base 5, frenada 5, círculos 6 / 7, neumáticos de lluvia, `--curve-adapt` |
 | **Mapa de partida** (`pistas/sugo_gp/mapas_curva/`) | `seco_b175_pv05_t13_medir6.json` (pista a 13 °C; medido en V143-V145). Con 18 °C, el último medido es `seco_b155_pv05_t18_medir4.json` (V135) | `nieve_b110_t13.json` |
 | **Condiciones** | Pista 13 °C, ambiente 8 °C, viento 0 (V139-V145) | Pista 13 °C, ambiente 10 °C, `rain` 91-102 |
-| **Siguiente** | «aprender 6» con la barra en 2 y el tope en 185 | Banda 110 otra vez |
+| **Siguiente** | «contravolante 5» (V146) y después «aprender 6» | Banda 110 otra vez |
 
 - **Línea de referencia:** `sugo_optima_a1mu9c12d11.json` (V105), con el pasillo medido por vídeo.
 - **Ajuste por curva** (`curve_adapt.py`, V124): tres canales por curva en valores absolutos, `lat` (límite lateral), `exit`
@@ -42,19 +42,24 @@ algo, se actualiza ese archivo. Anotar pista y ambiente, `git status` limpio y C
 
 ### En seco, por orden
 
-1. **«Aprender 6»**, 14 vueltas desde `seco_b175_pv05_t13_medir6.json`, con la barra en 2 y el tope en 185. Base: media de
+1. **«Contravolante 5»**, 8 vueltas: el «medir» de V145 cambiando solo `--steer-slip-gain` de 8 a 5 (V146). Base: media de 1:40.608,
+   con la pista a 13 °C. **Se queda en 5** si el volante oscila menos en C2 y C9, la media no pasa de 1:40.66 y no hay sustos;
+   **vuelve a 8** si C1 pasa de 6° de deriva o el coche se sale. **Usuario delante y Ctrl+C:** vigilar C1, C2, C4 y C7.
+2. **«Aprender 6»**, 14 vueltas desde `seco_b175_pv05_t13_medir6.json`, con la barra en 2, el tope en 185 y
+   la ganancia de contravolante que salga del punto 1 (el comando de abajo lleva 8). Base: media de
    1:40.608 en V145, con la pista a 13 °C y el ambiente a 8 °C. La temperatura va en tiempo real: de noche es más fácil que
    coincida. Si es otra, se puede aprender igual, pero se cambia `t13` por la temperatura de la pista en `--curve-adapt-save`
    y no se compara la media. Se mira que C1 baje de 5,5° de deriva a la salida y que C14 (`exit`) y C6 (`lat`) sigan subiendo.
    **Usuario delante y Ctrl+C:** vigilar C2, porque el ajuste ha olvidado sus límites al cambiar la barra (susto a 15,45, V142).
-2. **«Medir 7»**, 8 vueltas con el mapa que salga, congelado: es la base nueva en seco.
-3. **Volante**, con las velocidades definitivas: oscila una vez por segundo en C2 y C9 (V139). Una ganancia por sesión
+3. **«Medir 7»**, 8 vueltas con el mapa que salga, congelado: es la base nueva en seco.
+4. **Volante**, con las velocidades definitivas: oscila una vez por segundo en C2 y C9, sobre todo por el contravolante (V139, V146). Si queda
+   oscilación tras el punto 1, una ganancia por sesión
    (contravolante, `k_heading`, anticipación), y el canal `steer` por curva si no basta: [DISENO_STEER_ADAPT.md](DISENO_STEER_ADAPT.md),
    sin código.
-4. **Umbrales provisionales** del ajuste: fijarlos con lo visto (la deriva ya roza 5,5°) y, si hace falta, pasos más finos
+5. **Umbrales provisionales** del ajuste: fijarlos con lo visto (la deriva ya roza 5,5°) y, si hace falta, pasos más finos
    de `exit` y `brake` cerca del límite.
-5. **Resto del reglaje**, un cambio cada vez con «aprender» + «medir» (ver «Bloque de reglaje»).
-6. **Datos «oro»** del teacher estable para el BC v2, y otra pista.
+6. **Resto del reglaje**, un cambio cada vez con «aprender» + «medir» (ver «Bloque de reglaje»).
+7. **Datos «oro»** del teacher estable para el BC v2, y otra pista.
 
 Los comandos están en «Comandos vigentes».
 
@@ -74,7 +79,13 @@ llega a 4,1° (V128).
 Los lanza el usuario, con el juego delante y Ctrl+C si el coche oscila o se sale. Una sesión nueva cambia **una** opción y el
 nombre del experimento. Antes de dar por bueno un comando: `experimental/common/validar_comando.py <archivo con el comando>`.
 
-**«aprender 6»** (seco, la próxima sesión; es la plantilla para aprender):
+**«contravolante 5»** (seco, la próxima sesión; validado el 2026-12-24):
+
+```text
+C:\Users\doski\projectIA\.venv\Scripts\python.exe C:\Users\doski\projectIA\experimental\common\aislado.py --teacher-only --speed-band 185 --max-gear 4 --upshift-rpm 7400 --lat-accel-limit 9.5 --steer-ff-gain 0.003 --steer-ff-v0-kmh 0 --steer-ff-cap-kmh 100 --steer-preview-s 0.5 --steer-slip-gain 5 --lat-gain-v0-kmh 70 --steer-heading-gain 1.0 --throttle-max 1.0 --brake-decel-straight 11 --brake-overspeed-straight-ms 2.5 --brake-slip-limit 0.25 --brake-slip-hold 0.85 --pedal-technique --brake-profile --brake-circle 10 --exit-circle 18 --profile-peak-min-m 60 --profile-peak-min-kmh 8 --curve-adapt --curve-adapt-fixed --curve-adapt-load C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\mapas_curva\seco_b175_pv05_t13_medir6.json --curve-adapt-max lat=16.5 --reference C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\sugo_optima_a1mu9c12d11.json --experiment a2_optA1mu9c12_185_g4_up7400_lat95_slip5_v70_ff0_cap100_pv05_kh10_gas1_fr11_perfil_c10_slip_exit18_curva_tope185_mide6_barra2_cota165_dif60_frenos55_comb12_refd11_l8 --laps 8
+```
+
+**«aprender 6»** (seco, después; es la plantilla para aprender; si se queda el contravolante en 5, `--steer-slip-gain 5` y `slip5` en el nombre):
 
 ```text
 C:\Users\doski\projectIA\.venv\Scripts\python.exe C:\Users\doski\projectIA\experimental\common\aislado.py --teacher-only --speed-band 185 --max-gear 4 --upshift-rpm 7400 --lat-accel-limit 9.5 --steer-ff-gain 0.003 --steer-ff-v0-kmh 0 --steer-ff-cap-kmh 100 --steer-preview-s 0.5 --steer-slip-gain 8 --lat-gain-v0-kmh 70 --steer-heading-gain 1.0 --throttle-max 1.0 --brake-decel-straight 11 --brake-overspeed-straight-ms 2.5 --brake-slip-limit 0.25 --brake-slip-hold 0.85 --pedal-technique --brake-profile --brake-circle 10 --exit-circle 18 --profile-peak-min-m 60 --profile-peak-min-kmh 8 --curve-adapt --curve-adapt-linked --curve-adapt-pause-severe --curve-adapt-exit-to-lat --curve-adapt-lat-high-up 0.02 --curve-adapt-load C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\mapas_curva\seco_b175_pv05_t13_medir6.json --curve-adapt-max lat=16.5 --curve-adapt-lat-real-max 15.5 --curve-adapt-save C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\mapas_curva\seco_b185_pv05_t13_aprende6.json --reference C:\Users\doski\projectIA\circuito_virtual\pistas\sugo_gp\sugo_optima_a1mu9c12d11.json --experiment a2_optA1mu9c12_185_g4_up7400_lat95_slip8_v70_ff0_cap100_pv05_kh10_gas1_fr11_perfil_c10_slip_exit18_curva_tope185_aprende6_barra2_165_real155_paso2_salidalat_dif60_frenos55_comb12_refd11_l14 --laps 14
@@ -140,7 +151,7 @@ C:\Users\doski\projectIA\.venv\Scripts\python.exe C:\Users\doski\projectIA\circu
 | `--lat-accel-limit` | 9,5 | Límite lateral base; el canal `lat` lo sube por curva | V76, V124 |
 | `--steer-ff-gain`, `--steer-ff-v0-kmh`, `--steer-ff-cap-kmh` | 0.003, 0 y 100 | Anticipación de volante 1 + 0,003 · v², que deja de crecer a 100 km/h | V21, V41, V72 |
 | `--steer-preview-s` | 0.5 | La curvatura se lee a v · 0,5 s. No subir más: recorta el vértice | V120, V121 |
-| `--steer-slip-gain` | 8 | Contravolante por deriva (zona muerta 3°) | V92 |
+| `--steer-slip-gain` | 8 | Contravolante por deriva (zona muerta 3°). Por probar en 5; no subir | V92, V146 |
 | `--steer-heading-gain` | 1.0 | `k_heading`, corrección por rumbo. Cerrado, no subir más | V109-V111 |
 | `--lat-gain-v0-kmh` | 70 | Ganancia de CTE × (v0/v)² por encima de v0. No subir a 80 | V42, V85 |
 | `--throttle-max` | 1.0 | Gas a fondo (producción, 0,85) | V24, V25 |
@@ -248,7 +259,7 @@ Cerrado: la barra trasera se queda en 2 (V145), la caja del garaje se queda (V11
   reenvíos) y SMB1. **El atasco está en el router, su USB o el disco:** ≈ 130 escrituras en cola y 2,2 s en cada una. Por mirar:
   si el USB está en modo 2.0 (opción del router), otro puerto o cable, y la velocidad del disco enchufado directamente al PC. Si
   ahí va a 80 MB/s o más, el límite es el router y la copia grande se hace por USB al PC. Comprimir los logs también ayuda.
-- **Pequeños:** el resumen marca «revisar» las vueltas buenas con la banda en 185, porque pide 0,85 × banda en recta (V144); por qué el interior de las delanteras va más caliente; zona muerta del contravolante a 2°; pico de deriva de C3
+- **Pequeños:** el resumen marca «revisar» las vueltas buenas con la banda en 185, porque pide 0,85 × banda en recta (V144); por qué el interior de las delanteras va más caliente; pico de deriva de C3
   (razón RL/RR); añadir la línea óptima a `informe_mapa.py`; regenerar `informe_lineas_teacher.py` tras cada sesión.
 - **Más técnica** (`TECNICA_CONDUCCION.md` §5): F10 gas con espera en curvas cerradas, F11 clasificar curvas, F12 eses, F13
   horizonte de mirada, F5 puntos de frenada adaptativos, F6 cambios respecto a la frenada, F7 neumáticos.
