@@ -3,6 +3,8 @@
 Lo más reciente arriba. Historia anterior en `experimental/docs/DIARIO.md`. Las «V» son entradas del
 registro de decisiones (`DECISIONES.md`), no versiones del software.
 
+- **2026-12-24 (tarde) — El contravolante vuelve a 8 (V147).** Con 5, el volante va más tranquilo en C1, C9, C10 y C12, pero el coche se abre cada vez más en C2 (hasta 3,3 m) y derrapa más en C4, C6 y C7. La media sale 0,06 s peor. La simulación no lo vio venir en C2. Lo que sí enseña: que el volante oscile casi no cuesta tiempo, así que deja de ser prioridad. Siguiente, «aprender 6».
+
 - **2026-12-24 — Por qué oscila el volante en C2 y C9 (V146, sin juego).** Es sobre todo el contravolante por deriva: a las velocidades de ahora el coche pasa de 3° en casi cualquier curva rápida, el teacher quita volante de golpe, la deriva baja y vuelta a empezar, cada 0,8-0,9 s. La ganancia de 8 se eligió con vueltas de 1:51. En simulación, bajarla a 5 calma el volante sin perder el coche. Siguiente, probarlo con el juego antes de «aprender 6», para no aprender el mapa dos veces.
 
 - **2026-12-19 (noche) — La barra trasera se queda en 2 (V145).** En tiempo empata con la de 6 (1:40.608 frente a 1:40.571 de media) y el coche derrapa menos en casi todas las curvas, sobre todo a la salida de C1. Siguiente, otro día: «aprender» con la barra en 2 y el tope en 185. Hecha también la revisión general de mantenimiento.
